@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import tqdm.auto as tqdm
 
 SIM_SIZE = 257
 data = pd.read_csv("./data/X_train.csv")
@@ -54,22 +55,8 @@ def register_all():
         ]
     )
 
-    progress_report = [0, 0, 0]
-    for i, simIdx in enumerate(idx):
+    for i, simIdx in tqdm.tqdm(enumerate(idx), total=len(idx), desc="Registering Simulations", unit="sims"):
         X, y = _register_simulation(X, y, simIdx)
-
-        # Report Progress
-        if i == len(idx) - 1:
-            print("Progress: 100%")
-        elif i > len(idx) * 0.75 and progress_report[2] == 0:
-            progress_report[2] = 1
-            print("Progress: 75%")
-        elif i > len(idx) * 0.5 and progress_report[1] == 0:
-            progress_report[1] = 1
-            print("Progress: 50%")
-        elif i > len(idx) * 0.25 and progress_report[0] == 0:
-            progress_report[0] = 1
-            print("Progress: 25%")
 
     return X, y
 
@@ -79,3 +66,4 @@ X, y = register_all()
 print("Storing results...")
 X.to_csv("./data/X.csv", sep=",", index=False, header=True)
 y.to_csv("./data/y.csv", sep=",", index=False, header=True)
+print("Done!")
