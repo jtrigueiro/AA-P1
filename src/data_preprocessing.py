@@ -32,7 +32,17 @@ def _register_simulation(X, y, simStart):
 def register_all():
     idx = data[data.t == 10].index.values - (SIM_SIZE - 1)
 
-    X = pd.DataFrame(columns=data.columns).drop("Id", axis=1)
+    X = pd.DataFrame(
+        columns=[
+            "t",
+            "x_1",
+            "y_1",
+            "x_2",
+            "y_2",
+            "x_3",
+            "y_3",
+        ]
+    )
     y = pd.DataFrame(
         columns=[
             "x_1",
