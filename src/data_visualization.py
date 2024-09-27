@@ -8,6 +8,7 @@ data = pd.read_csv("./data/X_train.csv")
 
 # idx -> array with start of every simulation
 idx = np.hstack((0, data[data.t == 10].index.values + 1))
+# idx = np.hstack((0, data[data.t == 10].index.values - 258))
 print((idx.shape, data.t.min(), data.t.max()))
 print(idx.shape [0])
 
@@ -24,6 +25,7 @@ def visualize_data(save):
         plt.plot(data.x_1[pltsquare], data.y_1[pltsquare], 's')
         plt.plot(data.x_2[pltsquare], data.y_2[pltsquare],'s')
         plt.plot(data.x_3[pltsquare], data.y_3[pltsquare], 's')
+        plt.xlabel(f"id={idx[k]}")
 
         if save:
             name = "./images/" + str(k) + ".png"
@@ -32,28 +34,32 @@ def visualize_data(save):
         
         plt.show()
 
+# visualize_data(False)
 
-# visualize_data(True)
 
-def register_simulation(x, y, simId):
-    startSim = simId * 257
-    endSim = startSim + 257
-    initialLine = data.iloc[startSim]
-    row_repeated = pd.DataFrame([initialLine] * 257, columns=data.columns)
+def register_simulation(x, y, simIdx):
+    endSim = simIdx + 257
+    
+    row_repeated = pd.DataFrame([data.iloc[simIdx]] * 257, columns=data.columns)
+    row_repeated['t'] = data.loc[simIdx:endSim - 1, 't'].values
     x = pd.concat([x, row_repeated], ignore_index=True)
-    x.t[startSim:endSim] = data.t[startSim:endSim]
-    print (x.head())
+    
+    print(x.tail(5))
+    return x
 
 # x = desired timestamp ; initial position
 # y = position at desired timestamp
-# totalsims = 4,053
+# totalsims = 5 000
 def register_all():
     x = pd.DataFrame(columns=data.columns)
     y = pd.DataFrame(columns=data.columns).drop(["t", "v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3", "Id"], axis=1)
-    for i in range(4053):
-        register_simulation(x, y, i)
     
-register_all()
+    for i in range(10):
+        x = register_simulation(x, y, i)
+    
+    return x
+
+x = register_all()
 
 
     
