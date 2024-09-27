@@ -34,3 +34,26 @@ def visualize_data(save):
 
 
 # visualize_data(True)
+
+def register_simulation(x, y, simId):
+    startSim = simId * 257
+    endSim = startSim + 257
+    initialLine = data.iloc[startSim]
+    row_repeated = pd.DataFrame([initialLine] * 257, columns=data.columns)
+    x = pd.concat([x, row_repeated], ignore_index=True)
+    x.t[startSim:endSim] = data.t[startSim:endSim]
+    print (x.head())
+
+# x = desired timestamp ; initial position
+# y = position at desired timestamp
+# totalsims = 4,053
+def register_all():
+    x = pd.DataFrame(columns=data.columns)
+    y = pd.DataFrame(columns=data.columns).drop(["t", "v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3", "Id"], axis=1)
+    for i in range(4053):
+        register_simulation(x, y, i)
+    
+register_all()
+
+
+    
