@@ -1,3 +1,4 @@
+import os
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -31,6 +32,10 @@ def _register_simulation(X, y, simStart):
 # x = desired timestamp ; initial position
 # y = position at desired timestamp
 def register_all():
+    if os.path.exists("./data/X.csv") and os.path.exists("./data/y.csv"):
+        print("Existing preprocessing found!")
+        return pd.read_csv("./data/X.csv"), pd.read_csv("./data/y.csv")
+
     idx = data[data.t == 10].index.values - (SIM_SIZE - 1)
 
     X = pd.DataFrame(
@@ -59,11 +64,3 @@ def register_all():
         X, y = _register_simulation(X, y, simIdx)
 
     return X, y
-
-
-X, y = register_all()
-
-print("Storing results...")
-X.to_csv("./data/X.csv", sep=",", index=False, header=True)
-y.to_csv("./data/y.csv", sep=",", index=False, header=True)
-print("Done!")
