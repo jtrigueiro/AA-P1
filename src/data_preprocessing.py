@@ -63,4 +63,9 @@ def register_all():
     for i, simIdx in tqdm.tqdm(enumerate(idx), total=len(idx), desc="Registering Simulations", unit="sims"):
         X, y = _register_simulation(X, y, simIdx)
 
+    print("Storing results...")
+    X.to_csv("./data/X.csv", sep=",", index=False, header=True)
+    y.to_csv("./data/y.csv", sep=",", index=False, header=True)
+    print("Done!")
+
     return X, y
