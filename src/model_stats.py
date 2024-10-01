@@ -1,0 +1,65 @@
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+def model_stats(X_test, Y_test, Y_pred):
+    # Metrics for each label
+    _process_num_stats(Y_test, Y_pred)
+
+    # Present Plots
+    _present_results(X_test, Y_test, Y_pred)
+
+
+def _process_num_stats(Y_test, Y_pred):
+    r2 = r2_score(Y_test, Y_pred, multioutput="raw_values")
+    mse = mean_squared_error(Y_test, Y_pred, multioutput="raw_values")
+    mae = mean_absolute_error(Y_test, Y_pred, multioutput="raw_values")
+
+    # Print results
+    print(f"R^2 score per label: {r2}")
+    print(f"Mean Squared Error per label: {mse}")
+    print(f"Mean Absolute Error per label: {mae}")
+
+    # Metrics for all labels
+    r2_avg = r2_score(Y_test, Y_pred)
+    mse_avg = mean_squared_error(Y_test, Y_pred)
+    mae_avg = mean_absolute_error(Y_test, Y_pred)
+
+    print(f"\nAverage R^2 score: {r2_avg}")
+    print(f"Average Mean Squared Error: {mse_avg}")
+    print(f"Average Mean Absolute Error: {mae_avg}")
+
+
+def _present_results(X_test, Y_test, Y_pred):
+
+    X_test = pd.DataFrame(X_test)
+    Y_test = pd.DataFrame(Y_test)
+    Y_pred = pd.DataFrame(Y_pred)
+
+    for i in range(len(X_test)):
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))  # 1 row, 2 columns
+
+        ex = X_test.iloc[i]
+        tst = Y_test.iloc[i]
+        pred = Y_pred.iloc[i]
+
+        # First plot (left)
+        ax1.plot(tst["x_1"], tst["y_1"], "s")
+        ax1.plot(tst["x_2"], tst["y_2"], "o")
+        ax1.plot(tst["x_3"], tst["y_3"], "*")
+        ax1.set_title("Test Values")
+
+        # Second plot (right)
+        ax2.plot(pred[0], pred[1], "s")
+        ax2.plot(pred[2], pred[3], "o")
+        ax2.plot(pred[4], pred[5], "*")
+        ax2.set_title("Predicted Values")
+
+        fig.suptitle(f"Initial Position: \nt={ex["t"]}\nx0_1={ex["x_1"]}, y0_1={ex["y_1"]}\nx0_2={ex["x_2"]}, y0_2={ex["y_2"]}\nx0-3={ex["x_3"]}, y0_3={ex["y_3"]}")
+
+        # Display the plots
+        plt.tight_layout()
+        plt.show()

@@ -30,3 +30,6 @@ def visualize_data(save):
             continue
 
         plt.show()
+
+
+visualize_data(False)
