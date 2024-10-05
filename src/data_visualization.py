@@ -25,7 +25,6 @@ def process_dataset(animate, save):
     if save:
         for k in range(idx.shape[0]):
             save_simulations(k)
-
     if animate:
         for k in range(idx.shape[0]):
             simulation_animation(k)
