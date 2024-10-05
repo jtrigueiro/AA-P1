@@ -1,5 +1,3 @@
-# TODO: Model training logic goes here.
-
 import joblib
 import pandas as pd
 from sklearn.linear_model import LinearRegression
@@ -9,6 +7,7 @@ from sklearn.multioutput import MultiOutputRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
 from data_preprocessing import register_all
+from model_stats import model_stats
 
 model_path = "./models/linearRegression2.joblib"
 
@@ -30,25 +29,7 @@ joblib.dump(pipeline, model_path)
 
 Y_pred = pipeline.predict(X_test)
 
-# Metrics for each label
-r2 = r2_score(Y_test, Y_pred, multioutput="raw_values")
-mse = mean_squared_error(Y_test, Y_pred, multioutput="raw_values")
-mae = mean_absolute_error(Y_test, Y_pred, multioutput="raw_values")
-
-# Print results
-print(f"R^2 score per label: {r2}")
-print(f"Mean Squared Error per label: {mse}")
-print(f"Mean Absolute Error per label: {mae}")
-
-# Metrics for all labels
-r2_avg = r2_score(Y_test, Y_pred)
-mse_avg = mean_squared_error(Y_test, Y_pred)
-mae_avg = mean_absolute_error(Y_test, Y_pred)
-
-print(f"\nAverage R^2 score: {r2_avg}")
-print(f"Average Mean Squared Error: {mse_avg}")
-print(f"Average Mean Absolute Error: {mae_avg}")
-
+model_stats(X_test, Y_test, Y_pred)
 
 # Submission Generation
 X_test_submission = pd.read_csv("./data/X_test.csv")
