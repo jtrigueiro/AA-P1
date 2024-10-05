@@ -147,12 +147,16 @@ def save_simulations(k):
     pltidx = range(idx[k], idx[k] + SIM_SIZE)
     pltsquare = idx[k]
 
+    # Trajectories
     plt.plot(data.x_1[pltidx], data.y_1[pltidx])
     plt.plot(data.x_2[pltidx], data.y_2[pltidx])
     plt.plot(data.x_3[pltidx], data.y_3[pltidx])
+
+    # Squares
     plt.plot(data.x_1[pltsquare], data.y_1[pltsquare], "s")
     plt.plot(data.x_2[pltsquare], data.y_2[pltsquare], "o")
     plt.plot(data.x_3[pltsquare], data.y_3[pltsquare], "^")
+
     plt.xlabel(f"id={idx[k]}")
 
     name = "./images/" + str(k) + ".png"

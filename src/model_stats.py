@@ -49,14 +49,17 @@ def _present_results(X_test, Y_test, Y_pred):
         # First plot (left)
         ax1.plot(tst["x_1"], tst["y_1"], "s")
         ax1.plot(tst["x_2"], tst["y_2"], "o")
-        ax1.plot(tst["x_3"], tst["y_3"], "*")
+        ax1.plot(tst["x_3"], tst["y_3"], "^")
+        ax1.plot(tst["c_x"], tst["c_y"], "*")
         ax1.set_title("Test Values")
         ax1.grid()
 
         # Second plot (right)
         ax2.plot(pred[0], pred[1], "s")
         ax2.plot(pred[2], pred[3], "o")
-        ax2.plot(pred[4], pred[5], "*")
+        ax2.plot(pred[4], pred[5], "^")
+        ax2.plot(pred[6], pred[7], "*")
+
         ax2.set_title("Predicted Values")
         ax2.grid()
 

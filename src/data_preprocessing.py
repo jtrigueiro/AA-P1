@@ -79,6 +79,3 @@ def generate_training_data():
     print("Done!")
 
     return X, y
-
-
-generate_training_data()
