@@ -51,14 +51,18 @@ def _present_results(X_test, Y_test, Y_pred):
         ax1.plot(tst["x_2"], tst["y_2"], "o")
         ax1.plot(tst["x_3"], tst["y_3"], "*")
         ax1.set_title("Test Values")
+        ax1.grid()
 
         # Second plot (right)
         ax2.plot(pred[0], pred[1], "s")
         ax2.plot(pred[2], pred[3], "o")
         ax2.plot(pred[4], pred[5], "*")
         ax2.set_title("Predicted Values")
+        ax2.grid()
 
-        fig.suptitle(f"Initial Position: \nt={ex["t"]}\nx0_1={ex["x_1"]}, y0_1={ex["y_1"]}\nx0_2={ex["x_2"]}, y0_2={ex["y_2"]}\nx0-3={ex["x_3"]}, y0_3={ex["y_3"]}")
+        fig.suptitle(
+            f"Initial Position: \nt={ex['t']}\nx0_1={ex['x_1']}, y0_1={ex['y_1']}\nx0_2={ex['x_2']}, y0_2={ex['y_2']}\nx0_3={ex['x_3']}, y0_3={ex['y_3']}"
+        )
 
         # Display the plots
         plt.tight_layout()
