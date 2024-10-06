@@ -38,7 +38,7 @@ def _process_num_stats(Y_test, Y_pred):
     print(f"\nAverage R^2 score: {r2_avg}")
     print(f"Average Mean Squared Error: {mse_avg}")
     print(f"Average Mean Absolute Error: {mae_avg}")
-    print(f"Predicted score: {np.sqrt(mse_avg)}")
+    print(f"RMSE: {np.sqrt(mse_avg)}")
 
 
 def _present_results(X_test, Y_test, Y_pred):
