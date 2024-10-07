@@ -6,14 +6,8 @@ import pandas as pd
 
 SIM_SIZE = 257
 closed = False
-data = pd.read_csv("./data/X_train.csv")
-
-## Calculate center of mass of the system.
-data["c_x"] = (data["x_1"] + data["x_2"] + data["x_3"]) / 3
-data["c_y"] = (data["y_1"] + data["y_2"] + data["y_3"]) / 3
-
-# idx -> array with start of every simulation
-idx = data[data.t == 10].index.values - (SIM_SIZE - 1)
+data = None
+idx = None
 
 
 def handle_close(event):
@@ -21,17 +15,33 @@ def handle_close(event):
     closed = True
 
 
-def process_dataset(animate, save):
+def visualize_dataset(dataset, animate=True, save=False):
+    global data
+    global idx
+
+    data = dataset
+
+    # TODO: Put this feature engineering logic somewhere else
+    ## Calculate center of mass of the system.
+    data["c_x"] = (data["x_1"] + data["x_2"] + data["x_3"]) / 3
+    data["c_y"] = (data["y_1"] + data["y_2"] + data["y_3"]) / 3
+
+    # idx -> array with start of every simulation
+    idx = data[data.t == 10].index.values - (SIM_SIZE - 1)
+
     if save:
         for k in range(idx.shape[0]):
-            save_simulations(k)
+            _save_simulations(k)
     if animate:
         for k in range(idx.shape[0]):
-            simulation_animation(k)
+            _simulation_animation(k)
 
 
-def simulation_animation(k):
+def _simulation_animation(k):
     global closed
+    global data
+    global idx
+
     pltidx = range(idx[k], idx[k] + SIM_SIZE)
     pltsquare = idx[k]
 
@@ -139,7 +149,10 @@ def simulation_animation(k):
         closed = False
 
 
-def save_simulations(k):
+def _save_simulations(k):
+    global data
+    global idx
+
     # If directory doesn't exist, create it.
     if not os.path.exists("./images"):
         os.makedirs("./images")
@@ -162,6 +175,3 @@ def save_simulations(k):
     name = "./images/" + str(k) + ".png"
     plt.savefig(name)
     plt.figure()
-
-
-process_dataset(True, False)

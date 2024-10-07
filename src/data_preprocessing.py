@@ -9,6 +9,8 @@ data = pd.read_csv("./data/X_train.csv")
 
 
 def _register_simulation_raw(X, y, simStart):
+    global data
+
     endSim = simStart + SIM_SIZE - 1
 
     # Prepare Features
@@ -32,6 +34,8 @@ def _register_simulation_raw(X, y, simStart):
 # x = desired timestamp ; initial position
 # y = position at desired timestamp
 def _register_all():
+    global data
+
     idx = data[data.t == 10].index.values - (SIM_SIZE - 1)
 
     X = pd.DataFrame(columns=data.columns).drop(["Id"], axis=1)
@@ -43,34 +47,43 @@ def _register_all():
     return X, y
 
 
-def _data_engineering_process(X_raw, y_raw):
+def data_engineering_process(X_raw=None, y_raw=None):
     X, y = X_raw, y_raw
 
     # Column drops/creation logic should be done here
 
-    ## Drop velocities, not needed at the moment.
-    X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
-    y.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
+    if X is not None:
+        ## Drop velocities, not needed at the moment.
+        X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
 
-    ## Calculate center of mass of the system.
-    X["c_x"] = (X["x_1"] + X["x_2"] + X["x_3"]) / 3
-    X["c_y"] = (X["y_1"] + X["y_2"] + X["y_3"]) / 3
+        ## Calculate center of mass of the system.
+        X["c_x"] = (X["x_1"] + X["x_2"] + X["x_3"]) / 3
+        X["c_y"] = (X["y_1"] + X["y_2"] + X["y_3"]) / 3
 
-    y["c_x"] = (y["x_1"] + y["x_2"] + y["x_3"]) / 3
-    y["c_y"] = (y["y_1"] + y["y_2"] + y["y_3"]) / 3
+    if y is not None:
+        ## Drop velocities, not needed at the moment.
+        y.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
+
+        ## Calculate center of mass of the system.
+        y["c_x"] = (y["x_1"] + y["x_2"] + y["x_3"]) / 3
+        y["c_y"] = (y["y_1"] + y["y_2"] + y["y_3"]) / 3
 
     return X, y
 
 
-def generate_training_data():
+def generate_training_data(dataset):
+    global data
+
     # If X and y .csv already exist, don't preprocess them again
     if os.path.exists("./data/X.csv") and os.path.exists("./data/y.csv"):
         print("Existing preprocessing found!")
         return pd.read_csv("./data/X.csv"), pd.read_csv("./data/y.csv")
 
+    data = dataset
+
     X_raw, y_raw = _register_all()
 
-    X, y = _data_engineering_process(X_raw, y_raw)
+    X, y = data_engineering_process(X_raw=X_raw, y_raw=y_raw)
 
     # Storing DFs to .csv files
     print("Storing results...")

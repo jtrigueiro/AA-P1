@@ -11,29 +11,16 @@ from model_stats import model_stats
 
 model_path = "./models/linearRegression2.joblib"
 
-X, y = generate_training_data()
 
-X_train, X_test, Y_train, Y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+def train_model(model, X, y, save=True):
 
-pipeline = Pipeline(
-    [
-        # ("scaler", StandardScaler()),  # Feature scaling
-        ("poly", PolynomialFeatures(degree=2)),  # Adds polynomial combinations of features
-        ("model", MultiOutputRegressor(LinearRegression(), n_jobs=6)),
-    ]
-)
+    X_train, X_test, Y_train, Y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-pipeline.fit(X_train, Y_train)
+    model.fit(X_train, Y_train)
 
-joblib.dump(pipeline, model_path)
+    if save:
+        joblib.dump(model, model_path)
 
-Y_pred = pipeline.predict(X_test)
+    Y_pred = model.predict(X_test)
 
-# Submission Generation
-print("Generating submission...")
-X_test_submission = pd.read_csv("./data/X_test.csv")
-X_test_sub = X_test_submission.copy().drop("Id", axis=1)
-submission = pd.DataFrame(pipeline.predict(X_test_sub))
-submission.to_csv("./data/submission.csv")
-
-model_stats(X_test, Y_test, Y_pred)
+    return X_test, Y_test, Y_pred
