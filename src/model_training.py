@@ -6,12 +6,12 @@ from sklearn.model_selection import train_test_split
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
-from data_preprocessing import register_all
+from data_preprocessing import generate_training_data
 from model_stats import model_stats
 
 model_path = "./models/linearRegression2.joblib"
 
-X, y = register_all()
+X, y = generate_training_data()
 
 X_train, X_test, Y_train, Y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
