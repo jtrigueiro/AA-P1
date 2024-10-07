@@ -5,6 +5,7 @@ import tqdm
 
 model_path = "./models/linearRegression2.joblib"
 
+
 def my_train_test_split(X, y, test_size=0.2):
     SIM_SIZE = 257
     total_sims = int(len(X) / SIM_SIZE)
@@ -33,9 +34,11 @@ def my_train_test_split(X, y, test_size=0.2):
 
     return X_train, X_test, Y_train, Y_test
 
+
 def train_model(model, X, y, save=True):
     X_train, X_test, Y_train, Y_test = my_train_test_split(X, y)
 
+    print("Training model...")
     model.fit(X_train, Y_train)
 
     if save:

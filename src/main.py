@@ -25,7 +25,7 @@ def main():
     # Pipeline Definition
     model = Pipeline(
         [
-            ("scaler", StandardScaler()),  # Feature scaling
+            # ("scaler", StandardScaler()),  # Feature scaling
             ("poly", PolynomialFeatures(degree=2)),  # Adds polynomial combinations of features
             ("model", MultiOutputRegressor(LinearRegression(), n_jobs=-1)),
         ]
