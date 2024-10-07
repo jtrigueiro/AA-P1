@@ -29,10 +29,11 @@ joblib.dump(pipeline, model_path)
 
 Y_pred = pipeline.predict(X_test)
 
-model_stats(X_test, Y_test, Y_pred)
-
 # Submission Generation
+print("Generating submission...")
 X_test_submission = pd.read_csv("./data/X_test.csv")
 X_test_sub = X_test_submission.copy().drop("Id", axis=1)
 submission = pd.DataFrame(pipeline.predict(X_test_sub))
 submission.to_csv("./data/submission.csv")
+
+model_stats(X_test, Y_test, Y_pred)
