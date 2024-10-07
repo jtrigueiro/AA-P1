@@ -9,6 +9,8 @@ def model_stats(X_test, Y_test, Y_pred):
     # Metrics for each label
     _process_num_stats(Y_test, Y_pred)
 
+    print()  # New line
+
     # Predicted vs True graphs
     view_pred_vs_true = input("Show predicted vs true values graph? (y/n): ").strip().lower()
     if view_pred_vs_true == "y" or view_pred_vs_true == "yes":
@@ -26,6 +28,8 @@ def _process_num_stats(Y_test, Y_pred):
     mae = mean_absolute_error(Y_test, Y_pred, multioutput="raw_values")
 
     # Print results
+    print()
+    print("===== Stats per label =====")
     print(f"R^2 score per label: {r2}")
     print(f"Mean Squared Error per label: {mse}")
     print(f"Mean Absolute Error per label: {mae}")
@@ -35,6 +39,9 @@ def _process_num_stats(Y_test, Y_pred):
     mse_avg = mean_squared_error(Y_test, Y_pred)
     mae_avg = mean_absolute_error(Y_test, Y_pred)
 
+    # Print results
+    print()
+    print("===== Overall Stats =====")
     print(f"\nAverage R^2 score: {r2_avg}")
     print(f"Average Mean Squared Error: {mse_avg}")
     print(f"Average Mean Absolute Error: {mae_avg}")
@@ -82,7 +89,7 @@ def _present_results(X_test, Y_test, Y_pred):
 
 def plot_y_yhat(y_val, y_pred, plot_title="plot"):
 
-    labels = ['x_1', 'y_1', 'x_2', 'y_2', 'x_3', 'y_3']
+    labels = ["x_1", "y_1", "x_2", "y_2", "x_3", "y_3"]
     MAX = 500
 
     y_val = np.array(y_val)
@@ -99,10 +106,10 @@ def plot_y_yhat(y_val, y_pred, plot_title="plot"):
         x1 = np.max(y_val[idx, i])
         plt.subplot(3, 2, i + 1)
         plt.scatter(y_val[idx, i], y_pred[idx, i])
-        plt.xlabel('True ' + labels[i])
-        plt.ylabel('Predicted ' + labels[i])
-        plt.plot([x0, x1], [x0, x1], color='red')
-        plt.axis('square')
+        plt.xlabel("True " + labels[i])
+        plt.ylabel("Predicted " + labels[i])
+        plt.plot([x0, x1], [x0, x1], color="red")
+        plt.axis("square")
 
     # plt.savefig(plot_title + '.pdf')
     plt.show()
