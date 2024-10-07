@@ -8,7 +8,7 @@ SIM_SIZE = 257
 data = pd.read_csv("./data/X_train.csv")
 
 
-def _register_simulation(X, y, simStart):
+def _register_simulation_raw(X, y, simStart):
     endSim = simStart + SIM_SIZE - 1
 
     # Prepare Features
@@ -31,38 +31,48 @@ def _register_simulation(X, y, simStart):
 
 # x = desired timestamp ; initial position
 # y = position at desired timestamp
-def register_all():
+def _register_all():
+    idx = data[data.t == 10].index.values - (SIM_SIZE - 1)
+
+    X = pd.DataFrame(columns=data.columns).drop(["Id"], axis=1)
+    y = pd.DataFrame(columns=data.columns).drop(["t", "Id"], axis=1)
+
+    for _, simIdx in tqdm.tqdm(enumerate(idx), total=len(idx), desc="Registering Simulations", unit="sims"):
+        X, y = _register_simulation_raw(X, y, simIdx)
+
+    return X, y
+
+
+def _data_engineering_process(X_raw, y_raw):
+    X, y = X_raw, y_raw
+
+    # Column drops/creation logic should be done here
+
+    ## Drop velocities, not needed at the moment.
+    X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
+    y.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
+
+    ## Calculate center of mass of the system.
+    X["c_x"] = (X["x_1"] + X["x_2"] + X["x_3"]) / 3
+    X["c_y"] = (X["y_1"] + X["y_2"] + X["y_3"]) / 3
+
+    y["c_x"] = (y["x_1"] + y["x_2"] + y["x_3"]) / 3
+    y["c_y"] = (y["y_1"] + y["y_2"] + y["y_3"]) / 3
+
+    return X, y
+
+
+def generate_training_data():
+    # If X and y .csv already exist, don't preprocess them again
     if os.path.exists("./data/X.csv") and os.path.exists("./data/y.csv"):
         print("Existing preprocessing found!")
         return pd.read_csv("./data/X.csv"), pd.read_csv("./data/y.csv")
 
-    idx = data[data.t == 10].index.values - (SIM_SIZE - 1)
+    X_raw, y_raw = _register_all()
 
-    X = pd.DataFrame(
-        columns=[
-            "t",
-            "x_1",
-            "y_1",
-            "x_2",
-            "y_2",
-            "x_3",
-            "y_3",
-        ]
-    )
-    y = pd.DataFrame(
-        columns=[
-            "x_1",
-            "y_1",
-            "x_2",
-            "y_2",
-            "x_3",
-            "y_3",
-        ]
-    )
+    X, y = _data_engineering_process(X_raw, y_raw)
 
-    for i, simIdx in tqdm.tqdm(enumerate(idx), total=len(idx), desc="Registering Simulations", unit="sims"):
-        X, y = _register_simulation(X, y, simIdx)
-
+    # Storing DFs to .csv files
     print("Storing results...")
     X.to_csv("./data/X.csv", sep=",", index=False, header=True)
     y.to_csv("./data/y.csv", sep=",", index=False, header=True)
