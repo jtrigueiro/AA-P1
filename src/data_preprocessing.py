@@ -43,21 +43,26 @@ def _register_all():
     return X, y
 
 
-def _data_engineering_process(X_raw, y_raw):
+def data_engineering_process(X_raw=None, y_raw=None):
     X, y = X_raw, y_raw
 
     # Column drops/creation logic should be done here
 
-    ## Drop velocities, not needed at the moment.
-    X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
-    y.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
+    if X is not None:
+        ## Drop velocities, not needed at the moment.
+        X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
 
-    ## Calculate center of mass of the system.
-    X["c_x"] = (X["x_1"] + X["x_2"] + X["x_3"]) / 3
-    X["c_y"] = (X["y_1"] + X["y_2"] + X["y_3"]) / 3
+        ## Calculate center of mass of the system.
+        X["c_x"] = (X["x_1"] + X["x_2"] + X["x_3"]) / 3
+        X["c_y"] = (X["y_1"] + X["y_2"] + X["y_3"]) / 3
 
-    y["c_x"] = (y["x_1"] + y["x_2"] + y["x_3"]) / 3
-    y["c_y"] = (y["y_1"] + y["y_2"] + y["y_3"]) / 3
+    if y is not None:
+        ## Drop velocities, not needed at the moment.
+        y.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
+
+        ## Calculate center of mass of the system.
+        y["c_x"] = (y["x_1"] + y["x_2"] + y["x_3"]) / 3
+        y["c_y"] = (y["y_1"] + y["y_2"] + y["y_3"]) / 3
 
     return X, y
 
@@ -70,7 +75,7 @@ def generate_training_data():
 
     X_raw, y_raw = _register_all()
 
-    X, y = _data_engineering_process(X_raw, y_raw)
+    X, y = data_engineering_process(X_raw=X_raw, y_raw=y_raw)
 
     # Storing DFs to .csv files
     print("Storing results...")
