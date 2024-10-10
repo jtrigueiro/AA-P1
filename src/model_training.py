@@ -13,14 +13,14 @@ def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3
 
     print(f"Number of Simulations Considered: {total_sims}.")
 
-    idxs = np.linspace(0, (total_sims - 1) * SIM_SIZE, total_sims)
+    idxs = np.linspace(0, (total_sims - 1) * SIM_SIZE, total_sims, dtype=int)
     random.shuffle(idxs)
 
     X_train = pd.DataFrame(columns=X.columns)
     Y_train = pd.DataFrame(columns=y.columns)
     X_val = pd.DataFrame(columns=X.columns)
     Y_val = pd.DataFrame(columns=y.columns)
-    Y_test = pd.DataFrame(columns=y.columns)
+    X_test = pd.DataFrame(columns=y.columns)
     Y_test = pd.DataFrame(columns=y.columns)
 
     for i in tqdm.tqdm(idxs, total=total_sims, desc="Splitting training and test sets", unit="sims"):
@@ -54,7 +54,7 @@ def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3
 
 
 def train_model(model, X, y, save=True):
-    X_train, X_test, Y_train, Y_test = my_train_test_split(X, y)
+    X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y)
 
     print("Training model...")
     model.fit(X_train, Y_train)
