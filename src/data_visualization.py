@@ -162,6 +162,3 @@ def save_simulations(k):
     name = "./images/" + str(k) + ".png"
     plt.savefig(name)
     plt.figure()
-
-
-process_dataset(True, False)
