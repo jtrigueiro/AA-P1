@@ -3,7 +3,6 @@ import joblib
 import numpy as np
 import pandas as pd
 import tqdm
-from data_preprocessing import generate_training_data
 
 model_path = "./models/linearRegression2.joblib"
 
@@ -54,26 +53,15 @@ def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3
     return X_train, Y_train, X_val, Y_val, X_test, Y_test
 
 
-X, y = generate_training_data()
+def train_model(model, X, y, save=True):
+    X_train, X_test, Y_train, Y_test = my_train_test_split(X, y)
 
-X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y)
+    print("Training model...")
+    model.fit(X_train, Y_train)
 
+    if save:
+        joblib.dump(model, model_path)
 
-# pipeline = Pipeline(
-#     [
-#         ("scaler", StandardScaler()),  # Feature scaling
-#         ("poly", PolynomialFeatures(degree=2)),  # Adds polynomial combinations of features
-#         ("model", MultiOutputRegressor(LinearRegression(), n_jobs=-1)),
-#     ]
-# )
+    Y_pred = model.predict(X_test)
 
-# pipeline.fit(X_train, Y_train)
-
-# joblib.dump(pipeline, model_path)
-
-# Y_pred = pipeline.predict(X_test)
-
-# # Submission Generation
-# generate_submission(pipeline)
-
-# model_stats(X_test, Y_test, Y_pred)
+    return X_test, Y_test, Y_pred

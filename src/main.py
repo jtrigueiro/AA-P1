@@ -6,6 +6,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
 
 from data_preprocessing import generate_training_data
+from data_visualization import visualize_dataset
 from model_stats import model_stats
 from model_training import train_model
 from submission_generation import generate_submission
@@ -21,7 +22,6 @@ def main():
     # Preprocessing
     X, y = generate_training_data(train_data)
 
-    return
     # Pipeline Definition
     model = Pipeline(
         [

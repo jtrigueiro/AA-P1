@@ -9,6 +9,8 @@ data = pd.read_csv("./data/X_train.csv")
 
 
 def _register_simulation_raw(X, y, simStart):
+    global data
+
     endSim = simStart + SIM_SIZE - 1
 
     # Prepare Features
@@ -32,6 +34,8 @@ def _register_simulation_raw(X, y, simStart):
 # x = desired timestamp ; initial position
 # y = position at desired timestamp
 def _register_all():
+    global data
+
     idx = data[data.t == 10].index.values - (SIM_SIZE - 1)
 
     X = pd.DataFrame(columns=data.columns).drop(["Id"], axis=1)
@@ -67,11 +71,15 @@ def data_engineering_process(X_raw=None, y_raw=None):
     return X, y
 
 
-def generate_training_data():
+def generate_training_data(dataset):
+    global data
+
     # If X and y .csv already exist, don't preprocess them again
     if os.path.exists("./data/X.csv") and os.path.exists("./data/y.csv"):
         print("Existing preprocessing found!")
         return pd.read_csv("./data/X.csv"), pd.read_csv("./data/y.csv")
+
+    data = dataset
 
     X_raw, y_raw = _register_all()
 
