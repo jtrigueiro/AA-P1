@@ -11,6 +11,13 @@ def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3
     SIM_SIZE = 257
     total_sims = int((len(X) * dataset_size) / SIM_SIZE)
 
+    if dataset_size <= 0 or train_size <= 0 or val_size <= 0:
+        raise ValueError("Sizes can't be 0 or lower")
+    if dataset_size > 1.0 or train_size > 1.0 or val_size > 1.0:
+        raise ValueError("Sizes can't be greater than 1.")
+    if train_size + val_size > 1:
+        raise ValueError("There has to be space for the test set.")
+
     print(f"Number of Simulations Considered: {total_sims}.")
 
     idxs = np.linspace(0, (total_sims - 1) * SIM_SIZE, total_sims, dtype=int)
