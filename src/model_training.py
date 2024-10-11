@@ -72,3 +72,17 @@ def train_model(model, X, y, save=True):
     Y_pred = model.predict(X_test)
 
     return X_test, Y_test, Y_pred
+
+
+def train_model_percentage(model, X, y, save=True, percentage=0.1):
+    X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y, dataset_size=percentage)
+
+    print("Training model...")
+    model.fit(X_train, Y_train)
+
+    if save:
+        joblib.dump(model, model_path)
+
+    Y_pred = model.predict(X_test)
+
+    return X_test, Y_test, Y_pred
