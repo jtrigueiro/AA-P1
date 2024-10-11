@@ -70,8 +70,8 @@ def test_multiple_times(times, max_degree, regressor=None):
         X_train, X_test, Y_train, Y_test = train_test_split(X_sample, y_sample, test_size=0.2)
 
         # Check the best degree for each run
-        best_degree, best_rmse = validate_poly_regression(X_train, Y_train, X_test, Y_test, None, range(1, max_degree+1), None)
-        #best_degree, best_rmse = validate_poly_regression(X_train, Y_train, X_test, Y_test, RidgeCV(alphas=[0.1, 1.0, 10.0]), range(1, max_degree+1), None)
+        best_degree, best_rmse = validate_poly_regression(X_train, Y_train, X_test, Y_test, regressor, range(1, max_degree+1), None)
+        #best_degree, best_rmse = validate_poly_regression(X_train, Y_train, X_test, Y_test, regressor, range(1, max_degree+1), None)
         
         # Save the best degree and RMSE for each run
         best_degrees.append(best_degree)
