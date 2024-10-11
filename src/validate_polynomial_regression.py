@@ -51,7 +51,7 @@ def validate_poly_regression(X_train, y_train, X_val, y_val, regressor, degrees,
     return best_degree, rmse
         
 # Test poly regression multiple times 
-def test_multiple_times(times, max_degree):
+def test_multiple_times(times, max_degree, regressor=None):
     # Load and split the data
     X, y = register_all()
 
@@ -71,17 +71,16 @@ def test_multiple_times(times, max_degree):
 
         # Check the best degree for each run
         best_degree, best_rmse = validate_poly_regression(X_train, Y_train, X_test, Y_test, None, range(1, max_degree+1), None)
-        #best_degree, rmse = validate_poly_regression(X_train, Y_train, X_test, Y_test, RidgeCV(alphas=[0.1, 1.0, 10.0]), range(1, max_degree+1), None)
+        #best_degree, best_rmse = validate_poly_regression(X_train, Y_train, X_test, Y_test, RidgeCV(alphas=[0.1, 1.0, 10.0]), range(1, max_degree+1), None)
         
-        # Save the best degree for each run
+        # Save the best degree and RMSE for each run
         best_degrees.append(best_degree)
         best_rmses.append(best_rmse)
 
     max_rmse = min(best_rmses)
     max_index = best_rmses.index(max_rmse)
 
-    print(f"The largest RMSE value is: {max_rmse} at degree {best_degrees[max_index]}")
-
+    print(f"The lowest RMSE value is: {max_rmse} at degree {best_degrees[max_index]}")
 
     # Show a graphical the distribution of the best degrees
     see_distribution = input("Show distribution graph? (y/n): ").strip().lower()
@@ -93,6 +92,5 @@ def test_multiple_times(times, max_degree):
         plt.ylabel("Frequency")
         plt.show()
 
-# number of times | max degree
-test_multiple_times(5, 4)
-# test_multiple_times(10, 8)
+# number of times | max degree | use RidgeCV
+test_multiple_times(10, 3, RidgeCV(alphas=[0.1, 1.0, 10.0]))
