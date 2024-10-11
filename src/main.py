@@ -9,7 +9,7 @@ from sklearn.preprocessing import PolynomialFeatures
 from data_preprocessing import feature_engineering_analysis, generate_training_data
 from data_visualization import visualize_dataset
 from model_stats import model_stats
-from model_training import train_model
+from model_training import my_train_val_test_split, train_model
 from submission_generation import generate_submission
 
 
@@ -35,11 +35,14 @@ def main():
         ]
     )
 
+    # Splitting
+    X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y)
+
     # Training
-    X_test, Y_test, Y_pred = train_model(model, X, y)
+    Y_pred = train_model(model, X_train, Y_train, X_val)
 
     # Stats (graphical and numerical)
-    model_stats(X_test, Y_test, Y_pred)
+    model_stats(X_val, Y_val, Y_pred)
 
     # Generate Submission
     generate_submission(model)

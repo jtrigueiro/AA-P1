@@ -60,15 +60,13 @@ def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3
     return X_train, Y_train, X_val, Y_val, X_test, Y_test
 
 
-def train_model(model, X, y, save=True):
-    X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y)
-
+def train_model(model, X_train, Y_train, X_val, save=True):
     print("Training model...")
     model.fit(X_train, Y_train)
 
     if save:
         joblib.dump(model, model_path)
 
-    Y_pred = model.predict(X_test)
+    Y_pred = model.predict(X_val)
 
-    return X_test, Y_test, Y_pred
+    return Y_pred
