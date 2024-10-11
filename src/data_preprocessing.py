@@ -1,11 +1,22 @@
 import os
-import matplotlib.pyplot as plt
-import numpy as np
+from matplotlib import pyplot as plt
 import pandas as pd
 import tqdm.auto as tqdm
+import seaborn as sns
 
 SIM_SIZE = 257
-data = pd.read_csv("./data/X_train.csv")
+data = None
+
+
+def feature_engineering_analysis(dataset):
+    dataset, _ = data_engineering_process(X_raw=dataset)
+
+    sns.pairplot(dataset.copy().drop(["Id"], axis=1).sample(300), kind="hist")
+    plt.show()
+
+    corr = dataset.corr()
+    sns.heatmap(corr, annot=True)
+    plt.show()
 
 
 def _register_simulation_raw(X, y, simStart):
@@ -57,16 +68,15 @@ def data_engineering_process(X_raw=None, y_raw=None):
         X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
 
         ## Calculate center of mass of the system.
-        X["c_x"] = (X["x_1"] + X["x_2"] + X["x_3"]) / 3
-        X["c_y"] = (X["y_1"] + X["y_2"] + X["y_3"]) / 3
+        # X["c_x"] = (X["x_1"] + X["x_2"] + X["x_3"]) / 3
+        # X["c_y"] = (X["y_1"] + X["y_2"] + X["y_3"]) / 3
+
+        ## Drop third body. Has high correlation with other stuff
+        # X.drop(["x_3", "y_3"], axis=1, inplace=True)
 
     if y is not None:
         ## Drop velocities, not needed at the moment.
         y.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
-
-        ## Calculate center of mass of the system.
-        y["c_x"] = (y["x_1"] + y["x_2"] + y["x_3"]) / 3
-        y["c_y"] = (y["y_1"] + y["y_2"] + y["y_3"]) / 3
 
     return X, y
 

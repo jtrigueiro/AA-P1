@@ -1,3 +1,4 @@
+from matplotlib import pyplot as plt
 import pandas as pd
 from sklearn.discriminant_analysis import StandardScaler
 from sklearn.linear_model import LinearRegression
@@ -5,7 +6,7 @@ from sklearn.multioutput import MultiOutputRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
 
-from data_preprocessing import generate_training_data
+from data_preprocessing import feature_engineering_analysis, generate_training_data
 from data_visualization import visualize_dataset
 from model_stats import model_stats
 from model_training import train_model
@@ -19,14 +20,17 @@ def main():
     # Data Visualization
     # visualize_dataset(train_data)
 
+    # Variable Analysis
+    # feature_engineering_analysis(train_data)
+
     # Preprocessing
     X, y = generate_training_data(train_data)
 
     # Pipeline Definition
     model = Pipeline(
         [
-            # ("scaler", StandardScaler()),  # Feature scaling
-            ("poly", PolynomialFeatures(degree=2)),  # Adds polynomial combinations of features
+            ("scaler", StandardScaler()),  # Feature scaling
+            ("poly", PolynomialFeatures(degree=4)),  # Adds polynomial combinations of features
             ("model", MultiOutputRegressor(LinearRegression(), n_jobs=-1)),
         ]
     )
