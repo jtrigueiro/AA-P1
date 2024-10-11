@@ -18,8 +18,6 @@ def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3
     if train_size + val_size > 1:
         raise ValueError("There has to be space for the test set.")
 
-    print(f"Number of Simulations Considered: {total_sims}.")
-
     idxs = np.linspace(0, (total_sims - 1) * SIM_SIZE, total_sims, dtype=int)
     random.shuffle(idxs)
 
@@ -61,7 +59,6 @@ def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3
 
 
 def train_model(model, X_train, Y_train, X_val, save=True):
-    print("Training model...")
     model.fit(X_train, Y_train)
 
     if save:

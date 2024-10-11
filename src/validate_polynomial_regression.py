@@ -1,7 +1,7 @@
 import pandas as pd
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error
-from model_training import train_model_percentage
+from model_training import my_train_val_test_split, train_model
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
 from sklearn.multioutput import MultiOutputRegressor
@@ -13,82 +13,7 @@ from sklearn.linear_model import RidgeCV, Lasso
 from data_preprocessing import generate_training_data
 
 
-def validate_poly_regression(X_sample, y_sample, regressor, degrees, max_features):
-    # If there is no regressor, use Linear Regression
-    if regressor is None:
-        regressor = LinearRegression()
-
-    best_degree = 0
-    best_rmse = np.inf
-    degree_list = []
-    rmse_list = []
-
-    # Test the model for each degree
-    for i in degrees:
-        # Train the model
-        pipeline = Pipeline([
-            ("poly", PolynomialFeatures(degree=i)),
-            ("model", MultiOutputRegressor(regressor, n_jobs=-1))
-        ])
-        # Training
-        X_test, Y_test, Y_pred = train_model_percentage(pipeline, X_sample, y_sample)
-
-        # Get the number of features
-        n_features = pipeline.named_steps["poly"].n_output_features_
-
-        # Save the best degree run
-        rmse = np.sqrt(mean_squared_error(Y_test, Y_pred))
-        degree_list.append(i)
-        rmse_list.append(rmse)
-        if rmse < best_rmse:
-            best_rmse = rmse
-            best_degree = i
-
-        # Print the results for the current degree
-        print(f"Degree: {i}, Number of Features: {n_features}, RMSE: {rmse}")
-
-        # Stop if the number of features is higher than the max
-        if max_features != None and n_features > max_features:
-            break
-
-    print(f"Best degree was: {best_degree} with RMSE: {best_rmse}")
-    return best_degree, rmse, degree_list, rmse_list
-
-
-# Test poly regression multiple times
-def test_multiple_times(times, degree_range, regressor=None):
-
-    train_data = pd.read_csv("./data/X_train.csv")
-
-    # Load and split the data
-    X, y = generate_training_data(train_data)
-
-    best_degrees = []
-    best_rmses = []
-    degree_lists = []  # List to hold all degree lists from each run
-    rmse_lists = []  # List to hold all RMSE lists from each run
-
-    # Test the poly regression multiple times
-    for i in range(times):
-        print(f"Running test {i+1} of {times}:")
-
-        # Check the best degree for each run
-        best_degree, best_rmse, degree_list, rmse_list = validate_poly_regression(X, y, regressor, degree_range, None)
-        #best_degree, best_rmse = validate_poly_regression(X_train, Y_train, X_test, Y_test, regressor, range(1, max_degree+1), None)
-
-        # Save the best degree and RMSE for each run
-        best_degrees.append(best_degree)
-        best_rmses.append(best_rmse)
-
-        # Append the lists for plotting later
-        degree_lists.append(degree_list)
-        rmse_lists.append(rmse_list)
-
-    # Find the minimum RMSE
-    max_rmse = min(best_rmses)
-    max_index = best_rmses.index(max_rmse)
-    print(f"The lowest RMSE value is: {max_rmse} at degree {best_degrees[max_index]}")
-
+def show_graphs(degree_lists, rmse_lists, best_degrees, degree_range):
     run_comparisons = input("Show run comparisons? (y/n): ").strip().lower()
     if run_comparisons == "y" or run_comparisons == "yes":
         num_runs = len(degree_lists)  # Dynamic number of runs
@@ -146,8 +71,96 @@ def test_multiple_times(times, degree_range, regressor=None):
         plt.show()
 
 
-# number of times | max degree | use RidgeCV
-# test_multiple_times(10, range(1, 6), None)
-# test_multiple_times(10, range(1, 6), RidgeCV(alphas=[0.1, 1.0, 10.0]))
-test_multiple_times(10, range(1, 5), Lasso(alpha=1.0))
+def validate_poly_regression(
+    X_train, Y_train, X_val, Y_val, X_test, Y_test, regressor, degrees, max_features, verbose
+):
+    # If there is no regressor, use Linear Regression
+    if regressor is None:
+        regressor = LinearRegression()
 
+    best_degree = 0
+    best_rmse = np.inf
+    best_test_rmse = np.inf
+    degree_list = []
+    rmse_list = []
+
+    # Test the model for each degree
+    for i in degrees:
+        # Train the model
+        model = Pipeline(
+            [("poly", PolynomialFeatures(degree=i)), ("model", MultiOutputRegressor(regressor, n_jobs=-1))]
+        )
+
+        # Training
+        Y_pred = train_model(model, X_train, Y_train, X_val)
+
+        # Get the number of features
+        n_features = model.named_steps["poly"].n_output_features_
+
+        # Save the best degree run
+        rmse = np.sqrt(mean_squared_error(Y_val, Y_pred))
+        degree_list.append(i)
+        rmse_list.append(rmse)
+        if rmse < best_rmse:
+            best_rmse = rmse
+            best_degree = i
+            best_test_rmse = np.sqrt(mean_squared_error(Y_test, model.predict(X_test)))
+
+        # Print the results for the current degree
+        if verbose:
+            print(f"Degree: {i}, Number of Features: {n_features}, RMSE on val: {rmse}")
+
+        # Stop if the number of features is higher than the max
+        if max_features != None and n_features > max_features:
+            break
+
+    if verbose:
+        print(
+            f"\nBest degree of this run was: {best_degree} with RMSE on test: {best_test_rmse}, and with RMSE on val: {best_rmse}\n\n"
+        )
+    return best_degree, best_test_rmse, degree_list, rmse_list
+
+
+# Test poly regression multiple times
+def test_multiple_times(times, degree_range, regressor=None, dataset_size=0.3, verbose=True):
+
+    train_data = pd.read_csv("./data/X_train.csv")
+
+    # Load and split the data
+    X, y = generate_training_data(train_data)
+
+    best_degrees = []
+    best_rmse_list = []
+    degree_lists = []  # List to hold all degree lists from each run
+    rmse_lists = []  # List to hold all RMSE lists from each run
+
+    # Test the poly regression multiple times
+    for i in range(times):
+        print(f"===== Test {i+1} of {times} =====")
+        X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y, dataset_size=dataset_size)
+
+        # Check the best degree for each run
+        best_degree, best_rmse, degree_list, rmse_list = validate_poly_regression(
+            X_train, Y_train, X_val, Y_val, X_test, Y_test, regressor, degree_range, None, verbose
+        )
+
+        # Save the best degree and RMSE for each run
+        best_degrees.append(best_degree)
+        best_rmse_list.append(best_rmse)
+
+        # Append the lists for plotting later
+        degree_lists.append(degree_list)
+        rmse_lists.append(rmse_list)
+
+    # Find the minimum RMSE
+    min_rmse = min(best_rmse_list)
+    max_index = best_rmse_list.index(min_rmse)
+    print(f"\n==> The overall lowest RMSE is: {min_rmse} at degree {best_degrees[max_index]}\n")
+
+    # Show informative graphs
+    show_graphs(degree_lists, rmse_lists, best_degrees, degree_range)
+
+
+# test_multiple_times(5, range(1, 6))
+# test_multiple_times(5, range(1, 6), RidgeCV(alphas=[0.1, 1.0, 10.0]))
+# test_multiple_times(5, range(1, 6), Lasso(1.0))
