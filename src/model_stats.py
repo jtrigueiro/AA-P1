@@ -65,7 +65,15 @@ def _present_results(X_test, Y_test, Y_pred):
         ax1.plot(tst["x_1"], tst["y_1"], "s")
         ax1.plot(tst["x_2"], tst["y_2"], "o")
         ax1.plot(tst["x_3"], tst["y_3"], "^")
-        ax1.plot(tst["c_x"], tst["c_y"], "*")
+        
+        if "c_x" in tst and "c_y" in tst:
+            c_x, c_y = tst["c_x"], tst["c_y"]
+        else:
+            c_x, c_y = calculate_centroid(tst)
+            
+        c_x, c_y = calculate_centroid(tst)
+        ax1.plot(c_x, c_y, "*")
+
         ax1.set_title("Test Values")
         ax1.grid()
 
@@ -73,7 +81,7 @@ def _present_results(X_test, Y_test, Y_pred):
         ax2.plot(pred[0], pred[1], "s")
         ax2.plot(pred[2], pred[3], "o")
         ax2.plot(pred[4], pred[5], "^")
-        ax2.plot(pred[6], pred[7], "*")
+        ax2.plot(c_x, c_y, "*")
 
         ax2.set_title("Predicted Values")
         ax2.grid()
@@ -113,3 +121,15 @@ def plot_y_yhat(y_val, y_pred, plot_title="plot"):
 
     # plt.savefig(plot_title + '.pdf')
     plt.show()
+
+
+def calculate_centroid(tst):
+    
+    x1, y1 = tst['x_1'], tst['y_1']
+    x2, y2 = tst['x_2'], tst['y_2']
+    x3, y3 = tst['x_3'], tst['y_3']
+    
+    c_x = (x1 + x2 + x3) / 3
+    c_y = (y1 + y2 + y3) / 3
+    
+    return c_x, c_y
