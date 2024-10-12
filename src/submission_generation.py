@@ -23,7 +23,8 @@ def _submission_processing(sub):
     """
 
     # Trim Columns - Not all columns are used for the final submission
-    sub = sub.drop(["c_x", "c_y"], axis=1)
+    if "c_x" in sub and "c_y" in sub:
+        sub = sub.drop(["c_x", "c_y"], axis=1)
 
     return sub
 
