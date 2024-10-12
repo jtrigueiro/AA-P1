@@ -14,6 +14,24 @@ from sklearn.linear_model import RidgeCV, Lasso
 from data_preprocessing import generate_training_data
 
 graphs_path = "./graphs/"
+stats_path = "./stats/"
+
+def save_stats_to_file(degree_range, best_degrees, rsme_lists, best_rmse_list, best_val_rmse_list, regressor, scaler):
+    if scaler:
+        name = str(regressor)+"_wscaler_stats.txt"
+    else:
+        name = str(regressor)+"_woscaler_stats.txt"
+
+    with open(stats_path+name, "w") as f:
+        f.write(f"-------- Regressor: {regressor} | Scaler: {scaler} --------\n")
+        for i in range(len(best_degrees)):
+            f.write(f"Run {i+1}:\n")
+            for j in range(len(degree_range)):
+                f.write(f"Degree: {degree_range[j]} with RMSE: {rsme_lists[i][j]}\n")
+        f.write(f"Best degree: {best_degrees[i]} with Test RMSE: {best_rmse_list[i]} and with Val RMSE: {best_val_rmse_list[i]}\n")
+        f.write("\n")
+
+    f.close()
 
 def show_save_graphs(degree_lists, rmse_lists, best_degrees, degree_range, regressor, scaler, show_graphs, save_graphs):
 
@@ -155,13 +173,13 @@ def validate_poly_regression(
 
     if verbose:
         print(
-            f"\nBest degree of this run was: {best_degree} with RMSE on test: {best_test_rmse}, and with RMSE on val: {best_rmse}\n\n"
+            f"\nBest degree of this run was: {best_degree} with test RMSE : {best_test_rmse}, and with val RMSE : {best_rmse}\n\n"
         )
-    return best_degree, best_test_rmse, degree_list, rmse_list
+    return best_degree, best_test_rmse, best_rmse, degree_list, rmse_list
 
 
 # Test poly regression multiple times
-def test_multiple_times(times, degree_range, regressor=None, dataset_size=0.3, scaler=True, verbose=True, show_graphs=True, save_graphs=False):
+def test_multiple_times(times, degree_range, regressor=None, dataset_size=0.3, scaler=True, verbose=True, show_graphs=True, save_graphs=False, save_stats=False):
 
     train_data = pd.read_csv("./data/X_train.csv")
 
@@ -169,7 +187,8 @@ def test_multiple_times(times, degree_range, regressor=None, dataset_size=0.3, s
     X, y = generate_training_data(train_data)
 
     best_degrees = []
-    best_rmse_list = []
+    best_test_rmse_list = []
+    best_val_rmse_list = []
     degree_lists = []  # List to hold all degree lists from each run
     rmse_lists = []  # List to hold all RMSE lists from each run
 
@@ -179,40 +198,45 @@ def test_multiple_times(times, degree_range, regressor=None, dataset_size=0.3, s
         X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y, dataset_size=dataset_size)
 
         # Check the best degree for each run
-        best_degree, best_rmse, degree_list, rmse_list = validate_poly_regression(
+        best_degree, best_test_rmse, best_val_rsme, degree_list, rmse_list = validate_poly_regression(
             X_train, Y_train, X_val, Y_val, X_test, Y_test, regressor, degree_range, None, scaler,  verbose
         )
 
         # Save the best degree and RMSE for each run
         best_degrees.append(best_degree)
-        best_rmse_list.append(best_rmse)
+        best_test_rmse_list.append(best_test_rmse)
+        best_val_rmse_list.append(best_val_rsme)
 
         # Append the lists for plotting later
         degree_lists.append(degree_list)
         rmse_lists.append(rmse_list)
 
     # Find the minimum RMSE
-    min_rmse = min(best_rmse_list)
-    max_index = best_rmse_list.index(min_rmse)
+    min_rmse = min(best_test_rmse_list)
+    max_index = best_test_rmse_list.index(min_rmse)
     print(f"\n==> The overall lowest RMSE is: {min_rmse} at degree {best_degrees[max_index]}\n")
 
     # Show informative graphs
     if show_graphs or save_graphs:
         show_save_graphs(degree_lists, rmse_lists, best_degrees, degree_range, regressor, scaler, show_graphs, save_graphs)
-
+    if save_stats:
+        save_stats_to_file(degree_range, best_degrees, rmse_lists, best_test_rmse_list, best_val_rmse_list, regressor, scaler)
 
 # Test different combinations of regressors with or without scaler
-def test_combinations(times, degree_range, data_size, scaler, verbose, show_graphs, save_graphs):
+def test_combinations(times, degree_range, data_size, scaler, verbose, show_graphs, save_graphs, save_stats):
     regressors = [LinearRegression(), RidgeCV(alphas=[0.1, 1.0, 10.0]), Lasso(1.0)]
 
     for regressor in regressors:
         # Test with and without scaler
         if scaler:
-            test_multiple_times(times, degree_range, regressor, data_size, True, verbose, show_graphs, save_graphs)
-            test_multiple_times(times, degree_range, regressor, data_size, False, verbose, show_graphs, save_graphs)
+            test_multiple_times(times, degree_range, regressor, data_size, True, verbose, show_graphs, save_graphs, save_stats)
+            test_multiple_times(times, degree_range, regressor, data_size, False, verbose, show_graphs, save_graphs, save_stats)
         else: # Test without scaler
             test_multiple_times(times, degree_range, regressor, data_size, False, verbose, show_graphs, save_graphs)
 
+# times | degree_range | data_size | scaler | verbose | show_graphs | save_graphs | save_stats
+test_combinations(3, range(1, 3), 0.01, True, True, False, False, True)
 
-# times | degree_range | data_size | scaler | verbose | show_graphs | save_graphs
-test_combinations(3, range(1, 3), 0.01, True, True, True, True)
+
+       
+    
