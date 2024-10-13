@@ -16,7 +16,7 @@ from data_preprocessing import generate_training_data
 graphs_path = "./graphs/"
 stats_path = "./stats/"
 
-def save_stats_to_file(degree_range, best_degrees, rsme_lists, best_rmse_list, best_val_rmse_list, regressor, scaler):
+def save_stats_to_file(degree_range, best_degrees, rsme_lists, best_test_rmse_list, best_val_rmse_list, regressor, scaler):
     if scaler:
         name = str(regressor)+"_wscaler_stats.txt"
     else:
@@ -28,7 +28,15 @@ def save_stats_to_file(degree_range, best_degrees, rsme_lists, best_rmse_list, b
             f.write(f"Run {i+1}:\n")
             for j in range(len(degree_range)):
                 f.write(f"Degree: {degree_range[j]} with RMSE: {rsme_lists[i][j]}\n")
-        f.write(f"Best degree: {best_degrees[i]} with Test RMSE: {best_rmse_list[i]} and with Val RMSE: {best_val_rmse_list[i]}\n")
+            f.write(f"Best degree: {best_degrees[i]} with Test RMSE: {best_test_rmse_list[i]} and with Val RMSE: {best_val_rmse_list[i]}\n")
+        
+        min_rmse = min(best_test_rmse_list)
+        max_index = best_test_rmse_list.index(min_rmse)
+        f.write(f"\n==> The overall lowest Test RMSE is: {min_rmse} at degree {best_degrees[max_index]}\n")
+
+        min_rmse = min(best_val_rmse_list)
+        max_index = best_val_rmse_list.index(min_rmse)
+        f.write(f"==> The overall lowest Val RMSE is: {min_rmse} at degree {best_degrees[max_index]}\n")
         f.write("\n")
 
     f.close()
@@ -232,10 +240,10 @@ def test_combinations(times, degree_range, data_size, scaler, verbose, show_grap
             test_multiple_times(times, degree_range, regressor, data_size, True, verbose, show_graphs, save_graphs, save_stats)
             test_multiple_times(times, degree_range, regressor, data_size, False, verbose, show_graphs, save_graphs, save_stats)
         else: # Test without scaler
-            test_multiple_times(times, degree_range, regressor, data_size, False, verbose, show_graphs, save_graphs)
+            test_multiple_times(times, degree_range, regressor, data_size, False, verbose, show_graphs, save_graphs, save_stats)
 
 # times | degree_range | data_size | scaler | verbose | show_graphs | save_graphs | save_stats
-test_combinations(3, range(1, 3), 0.01, True, True, False, False, True)
+test_combinations(10, range(1, 4), 0.01, False, True, False, True, True)
 
 
        
