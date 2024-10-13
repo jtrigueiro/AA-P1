@@ -1,6 +1,6 @@
 import joblib
 import pandas as pd
-from sklearn.linear_model import LinearRegression, RidgeCV
+from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.pipeline import Pipeline
@@ -23,8 +23,8 @@ model_path = "./models/linearRegression2.joblib"
 X, y = generate_training_data(train_data)
 
 model = Pipeline([
-    ("poly", PolynomialFeatures(degree=5)), # Warning: running a high degree requires an equally high end hardware machine
-    ("model", MultiOutputRegressor(RidgeCV(alphas=[0.1, 1.0, 10.0]), n_jobs=-1))
+    ("poly", PolynomialFeatures(degree=4)), # Warning: running a high degree requires an equally high end hardware machine
+    ("model", MultiOutputRegressor(LinearRegression(), n_jobs=-1))
 ])
 
 # Splitting
