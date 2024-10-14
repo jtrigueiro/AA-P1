@@ -187,23 +187,19 @@ def validate_poly_regression(
 
 
 # Test poly regression multiple times
-def test_multiple_times(times, degree_range, regressor=None, dataset_size=0.3, scaler=True, verbose=True, show_graphs=True, save_graphs=False, save_stats=False):
-
-    train_data = pd.read_csv("./data/X_train.csv")
-
-    # Load and split the data
-    X, y = generate_training_data(train_data)
-
-    best_degrees = []
-    best_test_rmse_list = []
-    best_val_rmse_list = []
+def test_multiple_times(times, degree_range, regressor=None, dataset_size=0.3, dataset_splits=[], scaler=True, verbose=True, show_graphs=True, save_graphs=False, save_stats=False):
+    best_degrees = [] # List to hold all best degrees from each run
+    best_test_rmse_list = [] # List to hold all best test RMSE from each run
+    best_val_rmse_list = [] # List to hold all best val RMSE from each run
     degree_lists = []  # List to hold all degree lists from each run
     rmse_lists = []  # List to hold all RMSE lists from each run
 
     # Test the poly regression multiple times
     for i in range(times):
         print(f"===== Test {i+1} of {times} =====")
-        X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y, dataset_size=dataset_size)
+
+        # Get the corresponding data split
+        X_train, Y_train, X_val, Y_val, X_test, Y_test = dataset_splits[i]
 
         # Check the best degree for each run
         best_degree, best_test_rmse, best_val_rsme, degree_list, rmse_list = validate_poly_regression(
@@ -231,18 +227,28 @@ def test_multiple_times(times, degree_range, regressor=None, dataset_size=0.3, s
         save_stats_to_file(degree_range, best_degrees, rmse_lists, best_test_rmse_list, best_val_rmse_list, regressor, scaler)
 
 # Test different combinations of regressors with or without scaler
-def test_combinations(times, degree_range, data_size, scaler, verbose, show_graphs, save_graphs, save_stats):
+def test_combinations(times, degree_range, dataset_size, scaler, verbose, show_graphs, save_graphs, save_stats):
     regressors = [LinearRegression(), RidgeCV(alphas=[0.1, 1.0, 10.0]), Lasso(1.0)]
+    dataset_splits = []
+
+    train_data = pd.read_csv("./data/X_train.csv")
+    # Load and split the data
+    X, y = generate_training_data(train_data)
+
+    # split the data n times and save the splits to an array
+    for i in range(times):
+        X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y, dataset_size=dataset_size)
+        dataset_splits.append((X_train, Y_train, X_val, Y_val, X_test, Y_test))
 
     for regressor in regressors:
         # Test with and without scaler
         if scaler:
-            test_multiple_times(times, degree_range, regressor, data_size, True, verbose, show_graphs, save_graphs, save_stats)
-            test_multiple_times(times, degree_range, regressor, data_size, False, verbose, show_graphs, save_graphs, save_stats)
+            test_multiple_times(times, degree_range, regressor, dataset_size, dataset_splits, False, verbose, show_graphs, save_graphs, save_stats)
+            test_multiple_times(times, degree_range, regressor, dataset_size, dataset_splits, False, verbose, show_graphs, save_graphs, save_stats)
         else: # Test without scaler
-            test_multiple_times(times, degree_range, regressor, data_size, False, verbose, show_graphs, save_graphs, save_stats)
+            test_multiple_times(times, degree_range, regressor, dataset_size, dataset_splits, False, verbose, show_graphs, save_graphs, save_stats)
 
-# times | degree_range | data_size | scaler | verbose | show_graphs | save_graphs | save_stats
+# times | degree_range | dataset_size | scaler | verbose | show_graphs | save_graphs | save_stats
 test_combinations(10, range(1, 4), 0.01, False, True, False, True, True)
 
 
