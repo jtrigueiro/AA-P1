@@ -65,7 +65,7 @@ def data_engineering_process(X_raw=None, y_raw=None):
 
     if X is not None:
         ## Drop velocities, not needed at the moment.
-        X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
+        # X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
 
         ## Calculate center of mass of the system.
         # X["c_x"] = (X["x_1"] + X["x_2"] + X["x_3"]) / 3
@@ -73,6 +73,7 @@ def data_engineering_process(X_raw=None, y_raw=None):
 
         ## Drop third body. Has high correlation with other stuff
         # X.drop(["x_3", "y_3"], axis=1, inplace=True)
+        pass
 
     if y is not None:
         ## Drop velocities, not needed at the moment.
