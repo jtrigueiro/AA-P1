@@ -7,7 +7,7 @@ import tqdm
 model_path = "./models/linearRegression2.joblib"
 
 
-def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3):
+def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.6, val_size=0.2):
     SIM_SIZE = 257
     total_sims = int((len(X) * dataset_size) / SIM_SIZE)
 
