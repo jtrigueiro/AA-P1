@@ -39,7 +39,7 @@ def _plot_y_yhat(model):
     if show_graphs:
         run_comparisons = input("Show y-y hat plot? (y/n): ").strip().lower()
     if save_graphs or run_comparisons == "y" or run_comparisons == "yes":
-        labels = X.columns
+        labels = y.columns
         MAX = 500
 
         y_val = np.array(Y_val)
