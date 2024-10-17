@@ -1,147 +1,301 @@
+import sys
+import joblib
+import pandas as pd
+from sklearn.discriminant_analysis import StandardScaler
 from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_squared_error
-from sklearn.model_selection import train_test_split, ShuffleSplit
+from sklearn.metrics import root_mean_squared_error
+from model_training import my_train_val_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
 from sklearn.multioutput import MultiOutputRegressor
 import numpy as np
-
-from data_preprocessing import register_all
-
 import matplotlib.pyplot as plt
 import seaborn as sns
-from sklearn.linear_model import RidgeCV
+from sklearn.linear_model import RidgeCV, Lasso
+from data_preprocessing import generate_training_data
+
+graphs_path = "./graphs/"
+stats_path = "./stats/"
+
+X, y = generate_training_data(pd.read_csv("./data/X_train.csv"))
+
+n_runs = 2
+show_graphs = False
+save_graphs = True
+
+regressors = [LinearRegression(), RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0])]  # , Lasso(1.0)]
+degrees = range(1, 3)
+scalers = [None, StandardScaler()]
+
+# 3D Matrix of best rmse's. runs x regressors x degrees x scalers
+rmse_matrix = np.zeros((n_runs, len(regressors), len(degrees), len(scalers)))
 
 
-def validate_poly_regression(X_train, y_train, X_val, y_val, regressor, degrees, max_features):
-    # If there is no regressor, use Linear Regression
-    if regressor is None:
-        regressor = LinearRegression()
+def _plot_y_yhat(model):
+    _, _, X_val, Y_val, _, _ = my_train_val_test_split(X, y, train_size=0.1, val_size=0.9)
 
-    best_degree = 0
-    best_rmse = np.inf
-    degree_list = []
-    rmse_list = []
+    Y_pred = model.predict(X_val)
 
-    # Test the model for each degree
-    for i in degrees:
-        # Train the model
-        pipeline = Pipeline([
-            ("poly", PolynomialFeatures(degree=i)),
-            ("model", MultiOutputRegressor(regressor, n_jobs=-1))
-        ])
-        pipeline.fit(X_train, y_train)
-        y_pred = pipeline.predict(X_val)
+    if show_graphs:
+        run_comparisons = input("Show y-y hat plot? (y/n): ").strip().lower()
+    if save_graphs or run_comparisons == "y" or run_comparisons == "yes":
+        labels = X.columns
+        MAX = 500
+
+        y_val = np.array(Y_val)
+        y_pred = np.array(Y_pred)
+
+        if len(y_val) > MAX:
+            idx = np.random.choice(len(y_val), MAX, replace=False)
+        else:
+            idx = np.arange(len(y_val))
+
+        plt.figure(figsize=(10, 10))
+        for i in range(6):
+            x0 = np.min(y_val[idx, i])
+            x1 = np.max(y_val[idx, i])
+            plt.subplot(3, 2, i + 1)
+            plt.scatter(y_val[idx, i], y_pred[idx, i])
+            plt.xlabel("True " + labels[i])
+            plt.ylabel("Predicted " + labels[i])
+            plt.plot([x0, x1], [x0, x1], color="red")
+            plt.axis("square")
+
+        if show_graphs:
+            plt.show()
+        if save_graphs:
+            plt.savefig(graphs_path + "best_model_y-yhat.png", bbox_inches="tight")
+
+
+def _show_save_graphs(show_graphs, save_graphs):
+
+    # Show the comparison of all runs in separate graphs
+    if show_graphs:
+        run_comparisons = input("Show run comparisons? (y/n): ").strip().lower()
+
+    if save_graphs or run_comparisons == "y" or run_comparisons == "yes":
+        num_runs = len(rmse_matrix)  # Dynamic number of runs
+        n_cols = 2  # Set number of columns to 2
+        n_rows = (num_runs + 1) // n_cols  # Calculate number of rows needed
+
+        # For each (regressor, scaler), draw 'n_runs' plots with x->degree, y->rmse
+        for r_idx, reg in enumerate(regressors):
+            for s_idx, scal in enumerate(scalers):
+                fig, axes = plt.subplots(n_rows, n_cols, figsize=(10, 8))
+
+                # Flatten the axes array for easier indexing
+                axes = axes.flatten()
+
+                # Loop through each run and plot on the respective subplot
+                for run in range(num_runs):
+                    axes[run].plot(
+                        degrees, rmse_matrix[run, r_idx, :, s_idx], marker="o", linestyle="-", label=f"Run {run+1}"
+                    )
+
+                    axes[run].set_title(f"Run {run+1} (Scaler: {scal})")
+                    axes[run].set_xlabel("Degree")
+                    axes[run].set_ylabel("RMSE")
+                    axes[run].grid(True)
+
+                # Remove any unused subplots
+                if num_runs < len(axes):
+                    for j in range(num_runs, len(axes)):
+                        fig.delaxes(axes[j])
+
+                # Adjust layout to avoid overlapping
+                plt.tight_layout()
+
+                # Save Stuff
+                if show_graphs:
+                    plt.show()
+                if save_graphs:
+                    plt.savefig(graphs_path + str(reg) + "_" + str(scal) + "_graph.png", bbox_inches="tight")
+                    plt.clf()
+
+                # Now all in one single chart
+                if show_graphs:
+                    run_comparisons_same_graph = input("Show run comparisons? (only 1 graph) (y/n): ").strip().lower()
+                if save_graphs or run_comparisons_same_graph == "y" or run_comparisons_same_graph == "yes":
+                    # Additional plot for all runs in one graph
+                    plt.figure(figsize=(10, 6))
+                    for run in range(num_runs):
+                        plt.plot(
+                            degrees, rmse_matrix[run, r_idx, :, s_idx], marker="o", linestyle="-", label=f"Run {run+1}"
+                        )  # Add the label for the legend
+
+                    plt.title("RMSE for All Runs")
+                    plt.xlabel("Degree")
+                    plt.ylabel("RMSE")
+                    plt.legend()
+                    plt.grid(True)
+
+                    if show_graphs:
+                        plt.show()
+                    if save_graphs:
+                        plt.savefig(graphs_path + str(reg) + "_" + str(scal) + "_graphs.png", bbox_inches="tight")
+                        plt.clf()
+
+                # Histograms: Show a graphical distribution of the best degrees
+                if show_graphs:
+                    see_distribution = input("Show distribution graph? (y/n): ").strip().lower()
+                if save_graphs or see_distribution == "y" or see_distribution == "yes":
+                    best_degrees = []
+                    for run in range(n_runs):
+                        deg_by_scal = rmse_matrix[run, r_idx, :, s_idx]
+                        max_coord = np.argmin(deg_by_scal)
+                        best_degrees.append(max_coord + min(degrees))
+
+                    plt.figure(figsize=(10, 6))
+                    sns.histplot(best_degrees, bins=len(degrees), kde=False)
+
+                    plt.title("Degree distribution")
+                    plt.xlabel("Degree")
+                    plt.ylabel("Frequency")
+
+                    if show_graphs:
+                        plt.show()
+                    if save_graphs:
+                        plt.savefig(graphs_path + str(reg) + "_" + str(scal) + "_histogram.png", bbox_inches="tight")
+                        plt.clf()
+
+
+def _print_model_stats(model):
+    regressor = model.named_steps["model"].estimator
+    degree = model.named_steps["poly"].degree
+    scaler = model.named_steps["scaler"]
+    print(f"Model Params:\n   - regressor: {regressor}\n   - degree:    {degree}\n   - scaler:    {scaler}")
+
+
+def _print_rmse_matrix():
+    for run in range(n_runs):
+        print(f"===== RMSE Matrix Run {run+1} =====")
+        for r_idx, reg in enumerate(rmse_matrix[run]):
+            print(f"----- Regressor {regressors[r_idx]} -----")
+            for j, deg in enumerate(rmse_matrix[run][r_idx]):
+                print(f"deg {degrees[j]}: {deg}")
+            print()
+
+
+def _validate_poly_regression(X_train, Y_train, X_val, Y_val, regressor, scaler, max_features, cur_run=None):
+
+    r_idx = regressors.index(regressor)
+    s_idx = scalers.index(scaler)
+
+    best_val_rmse = np.inf
+    best_model = None
+
+    for d in degrees:
+        d_idx = d - min(degrees)
+
+        model = Pipeline(
+            [
+                ("scaler", scaler),
+                ("poly", PolynomialFeatures(degree=d)),
+                ("model", MultiOutputRegressor(regressor, n_jobs=-1)),
+            ]
+        )
+
+        # Training the model
+        model.fit(X_train, Y_train)
+
+        # Predicting from Validation Set
+        Y_val_pred = model.predict(X_val)
 
         # Get the number of features
-        n_features = pipeline.named_steps['poly'].n_output_features_
-        
-
-        # Save the best degree run
-        rmse = np.sqrt(mean_squared_error(y_val, y_pred))
-        degree_list.append(i)
-        rmse_list.append(rmse)
-        if rmse < best_rmse:
-            best_rmse = rmse
-            best_degree = i
-
-        # Print the results for the current degree
-        print(f"Degree: {i}, Number of Features: {n_features}, RMSE: {rmse}")
+        n_features = model.named_steps["poly"].n_output_features_
 
         # Stop if the number of features is higher than the max
         if max_features != None and n_features > max_features:
             break
-    
-    print(f"Best degree was: {best_degree} with RMSE: {best_rmse}")
-    return best_degree, rmse, degree_list, rmse_list
-        
-# Test poly regression multiple times 
-def test_multiple_times(times, degree_range, regressor=None):
-    # Load and split the data
-    X, y = register_all()
 
-    best_degrees = []
-    best_rmses = []
-    degree_lists = []  # List to hold all degree lists from each run
-    rmse_lists = []    # List to hold all RMSE lists from each run
+        val_rmse = root_mean_squared_error(Y_val, Y_val_pred)
 
-    # Test the poly regression multiple times
-    for i in range(times):
-        print(f"Running test {i+1} of {times}:")
+        if cur_run != None:
+            rmse_matrix[cur_run, r_idx, d_idx, s_idx] = val_rmse
 
-        # Sample a random 1% of the data each time
-        X_sample = X.sample(frac=0.01, random_state=100)
-        y_sample = y.sample(frac=0.01, random_state=100)
+        print(f"    - degree: {d} / val_rmse: {val_rmse}")
 
-        # Split the data
-        X_train, X_test, Y_train, Y_test = train_test_split(X_sample, y_sample, test_size=0.2)
+        if val_rmse < best_val_rmse:
+            best_model = model
+            best_val_rmse = val_rmse
 
-        # Check the best degree for each run
-        best_degree, best_rmse, degree_list, rmse_list = validate_poly_regression(X_train, Y_train, X_test, Y_test, regressor, degree_range, None)
-        #best_degree, best_rmse = validate_poly_regression(X_train, Y_train, X_test, Y_test, regressor, range(1, max_degree+1), None)
-
-        # Save the best degree and RMSE for each run
-        best_degrees.append(best_degree)
-        best_rmses.append(best_rmse)
-
-        # Append the lists for plotting later
-        degree_lists.append(degree_list)
-        rmse_lists.append(rmse_list)
-
-    # Find the minimum RMSE
-    max_rmse = min(best_rmses)
-    max_index = best_rmses.index(max_rmse)
-    print(f"The lowest RMSE value is: {max_rmse} at degree {best_degrees[max_index]}")
+    return best_model, best_val_rmse
 
 
-    run_comparisons = input("Show run comparisons? (y/n): ").strip().lower()
-    if run_comparisons == "y" or run_comparisons == "yes":
-        # Create subplots for all runs
-        num_runs = len(degree_lists)  # Dynamic number of runs
-        fig, axes = plt.subplots(2, 2, figsize=(10, 8)) if num_runs <= 4 else plt.subplots(num_runs // 2, 2, figsize=(10, 8))
+def _find_best_model(X, y, dsize, max_features, cur_run):
+    """
+    Finds the best model for a set of regressors, scalers and degrees.
+    """
 
-        # Flatten the axes array for easier indexing
-        axes = axes.flatten() if num_runs <= 4 else axes.flatten()
+    X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y, dataset_size=dsize)
 
-        # Loop through each run and plot on the respective subplot
-        for i in range(num_runs):
-            axes[i].plot(degree_lists[i], rmse_lists[i], marker='o', linestyle='-', label=f'Run {i+1}')
-            axes[i].set_title(f'Run {i+1}')
-            axes[i].set_xlabel('Degree')
-            axes[i].set_ylabel('RMSE')
-            axes[i].grid(True)
+    params = [(r, s) for r in regressors for s in scalers]
 
-        # Adjust layout to avoid overlapping
-        plt.tight_layout()
-        plt.show()
+    best_val_rmse = np.inf
+    best_model = None
 
-    # Show comparison of all runs in a single graph
-    run_comparisons_same_graph = input("Show run comparisons? (only 1 graph) (y/n): ").strip().lower()
-    if run_comparisons_same_graph == "y" or run_comparisons_same_graph == "yes":
+    for param in params:
+        r, s = param
+        print(f"Testing - regressor: {r}/ scaler: {s}")
 
-        # Additional plot for all runs in one graph
-        plt.figure(figsize=(10, 6))
-        for i in range(num_runs):
-            plt.plot(degree_lists[i], rmse_lists[i], marker='o', linestyle='-', label=f'Run {i+1}')  # Add the label for the legend
+        model, val_rmse = _validate_poly_regression(X_train, Y_train, X_val, Y_val, r, s, max_features, cur_run)
 
-        plt.title("RMSE for All Runs")
-        plt.xlabel("Degree")
-        plt.ylabel("RMSE")
-        plt.legend()
-        plt.grid(True)
-        plt.show()
+        print("")
+
+        if val_rmse < best_val_rmse:
+            best_model = model
+            best_val_rmse = val_rmse
+
+    # Evaluate how well the chosen model generalizes
+    Y_test_pred = best_model.predict(X_test)
+    test_rmse = root_mean_squared_error(Y_test, Y_test_pred)
+
+    return best_model, best_val_rmse, test_rmse
 
 
-    # Show a graphical distribution of the best degrees
-    see_distribution = input("Show distribution graph? (y/n): ").strip().lower()
-    if see_distribution == "y" or see_distribution == "yes":
-        plt.figure(figsize=(10, 6))
-        sns.histplot(best_degrees, bins=max(degree_range), kde=False)
-        plt.title("Degree distribution")
-        plt.xlabel("Degree")
-        plt.ylabel("Frequency")
-        plt.show()
+def _mult_find_best_model(n_runs, dsize, max_features):
+    """
+    Does multiple runs of _find_best_model and chooses the overall best
+    """
 
-# number of times | max degree | use RidgeCV
-test_multiple_times(10, range(1, 5), RidgeCV(alphas=[0.1, 1.0, 10.0]))
+    best_rmse = np.inf
+    best_model = None
+    best_run = None
 
+    for i in range(n_runs):
+        print(f"===== Run {i+1}/{n_runs} =====")
+        model, val_rmse, test_rmse = _find_best_model(X, y, dsize, max_features, i)
+
+        print(f"vvvvv Best model of run {i+1} val_rmse: {val_rmse}")
+        _print_model_stats(model)
+        print(f"With a test_rmse of {test_rmse}")
+
+        print("\n")
+
+        if test_rmse < best_rmse:
+            best_rmse = test_rmse
+            best_model = model
+            best_run = i
+
+    print("vvvvv Best Model Overall")
+    _print_model_stats(best_model)
+    print(f"Best test_rmse: {best_rmse} from run {best_run+1}.\n")
+
+    model_path = "./models/best_model.joblib"
+    joblib.dump(best_model, model_path)
+
+    # Show or save informative graphs
+    if show_graphs or save_graphs:
+        _show_save_graphs(show_graphs, save_graphs)
+
+    # Show the y-y hat plot
+    if show_graphs or save_graphs:
+        _plot_y_yhat(model)
+
+    return best_model, best_rmse
+
+
+with open("./stats/best_model_output.txt", "w") as f:
+    sys.stdout = f
+    _mult_find_best_model(n_runs, 0.3, None)
+    # _print_rmse_matrix()

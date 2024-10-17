@@ -7,7 +7,7 @@ import tqdm
 model_path = "./models/linearRegression2.joblib"
 
 
-def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3):
+def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.6, val_size=0.2):
     SIM_SIZE = 257
     total_sims = int((len(X) * dataset_size) / SIM_SIZE)
 
@@ -17,8 +17,6 @@ def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3
         raise ValueError("Sizes can't be greater than 1.")
     if train_size + val_size > 1:
         raise ValueError("There has to be space for the test set.")
-
-    print(f"Number of Simulations Considered: {total_sims}.")
 
     idxs = np.linspace(0, (total_sims - 1) * SIM_SIZE, total_sims, dtype=int)
     random.shuffle(idxs)
@@ -60,15 +58,12 @@ def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.5, val_size=0.3
     return X_train, Y_train, X_val, Y_val, X_test, Y_test
 
 
-def train_model(model, X, y, save=True):
-    X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y)
-
-    print("Training model...")
+def train_model(model, X_train, Y_train, X_val, save=True):
     model.fit(X_train, Y_train)
 
     if save:
         joblib.dump(model, model_path)
 
-    Y_pred = model.predict(X_test)
+    Y_pred = model.predict(X_val)
 
-    return X_test, Y_test, Y_pred
+    return Y_pred
