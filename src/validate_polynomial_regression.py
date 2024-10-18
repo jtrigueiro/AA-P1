@@ -19,13 +19,13 @@ stats_path = "./stats/"
 
 X, y = generate_training_data(pd.read_csv("./data/X_train.csv"))
 
-n_runs = 2
+n_runs = 10
 show_graphs = False
 save_graphs = True
 
-regressors = [LinearRegression(), RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0])]  # , Lasso(1.0)]
-degrees = range(1, 3)
-scalers = [None, StandardScaler()]
+regressors = [LinearRegression(), RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0]), Lasso(1.0)]
+degrees = range(1, 5)
+scalers = [None]
 
 # 3D Matrix of best rmse's. runs x regressors x degrees x scalers
 rmse_matrix = np.zeros((n_runs, len(regressors), len(degrees), len(scalers)))
@@ -39,7 +39,7 @@ def _plot_y_yhat(model):
     if show_graphs:
         run_comparisons = input("Show y-y hat plot? (y/n): ").strip().lower()
     if save_graphs or run_comparisons == "y" or run_comparisons == "yes":
-        labels = X.columns
+        labels = y.columns
         MAX = 500
 
         y_val = np.array(Y_val)

@@ -1,7 +1,7 @@
 from matplotlib import pyplot as plt
 import pandas as pd
 from sklearn.discriminant_analysis import StandardScaler
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, RidgeCV
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
@@ -29,9 +29,9 @@ def main():
     # Pipeline Definition
     model = Pipeline(
         [
-            ("scaler", StandardScaler()),  # Feature scaling
-            ("poly", PolynomialFeatures(degree=4)),  # Adds polynomial combinations of features
-            ("model", MultiOutputRegressor(LinearRegression(), n_jobs=-1)),
+            ("scaler", None),  # Feature scaling
+            ("poly", PolynomialFeatures(degree=3)),  # Adds polynomial combinations of features
+            ("model", MultiOutputRegressor(RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0]), n_jobs=-1)),
         ]
     )
 
