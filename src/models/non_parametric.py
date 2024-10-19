@@ -19,8 +19,7 @@ X, y = generate_training_data(train_data)
 
 # Pipeline Definition
 model = Pipeline([
-    # ("scaler", StandardScaler()),  # Feature scaling
-    ("knn", MultiOutputRegressor(KNeighborsRegressor(n_neighbors=19, n_jobs=-1, weights="distance", metric="manhattan"))),
+    ("knn", MultiOutputRegressor(KNeighborsRegressor(n_neighbors=6, n_jobs=-1))),
 ])
 # Training
 X_test, Y_test, Y_pred = train_model(model, X, y)

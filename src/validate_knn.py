@@ -1,6 +1,8 @@
 from matplotlib import pyplot as plt
+import numpy as np
 import pandas as pd
 import time
+from sklearn.model_selection import cross_val_score
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 from sklearn.multioutput import MultiOutputRegressor
@@ -18,7 +20,7 @@ train_data = pd.read_csv("./data/X_train.csv")
 X, y = generate_training_data(train_data)
 
 
-def upgraded_validate_knn_regression(X_train, y_train, X_val, y_val, k=range(1, 5), weights_options=['uniform', 'distance'], metrics=['euclidean', 'manhattan']):
+def upgraded_validate_knn_regression(X_train, y_train, X_val, y_val, cross_validation, k=range(1, 5), weights_options=['uniform', 'distance'], metrics=['euclidean', 'manhattan']):
     results = []
     best_rmse = float('inf') 
     best_model = None 
@@ -52,6 +54,11 @@ def upgraded_validate_knn_regression(X_train, y_train, X_val, y_val, k=range(1, 
                     
                     mae = mean_absolute_error(y_val, y_pred)
                     rmse = mean_squared_error(y_val, y_pred) ** 0.5  # RMSE
+
+                    if cross_validation:
+                        scores = cross_val_score(knn_model, X, y, cv=5, scoring='neg_mean_squared_error')
+                        mse_scores = np.sqrt(-scores)
+                        rmse = mse_scores.mean()
                     
                     results.append({
                         'k': neighbors,
@@ -72,7 +79,7 @@ def upgraded_validate_knn_regression(X_train, y_train, X_val, y_val, k=range(1, 
     return pd.DataFrame(results), best_model, best_rmse
 
 
-def validate_knn_regression(X_train, y_train, X_val, y_val, k=range(1, 16)):
+def validate_knn_regression(X_train, y_train, X_val, y_val, cross_validation, k=range(1, 16)):
     results = []
     best_rmse = float('inf') 
     best_model = None 
@@ -93,6 +100,10 @@ def validate_knn_regression(X_train, y_train, X_val, y_val, k=range(1, 16)):
             inference_time = time.time() - start_inference
             
             rmse = mean_squared_error(y_val, y_pred) ** 0.5
+
+            if cross_validation:
+                scores = cross_val_score(knn_model, X, y, cv=5, scoring='neg_mean_squared_error')
+                rmse = np.sqrt(-scores).mean()
             
             results.append({
                 'k': neighbors,
@@ -111,22 +122,20 @@ def validate_knn_regression(X_train, y_train, X_val, y_val, k=range(1, 16)):
     return pd.DataFrame(results), best_model, best_rmse
 
 
-#upgraded_knn = input("Use upgraded validation function (tests ALL model combinations)? (y/n): ").strip().lower()
+upgraded_knn = input("Use upgraded validation function (tests ALL model combinations)? (y/n): ").strip().lower()
+
 # Data splitting
 X_train, Y_train, X_val, Y_val, X_test, Y_test = my_train_val_test_split(X, y)
-upgraded_knn = False # TODO: remove this once finished
 
 if upgraded_knn == "y" or upgraded_knn == "yes":
-    knn_results, best_model, best_rmse = upgraded_validate_knn_regression(X_train, Y_train, X_val, Y_val, k=range(1, 16))
+    knn_results, best_model, best_rmse = upgraded_validate_knn_regression(X_train, Y_train, X_val, Y_val, False, k=range(1, 2))
 else:
-    knn_results, best_model, best_rmse = validate_knn_regression(X_train, Y_train, X_val, Y_val, k=range(1, 20))
+    knn_results, best_model, best_rmse = validate_knn_regression(X_train, Y_train, X_val, Y_val, False, k=range(1, 20))
 
 print(knn_results)
 
 # Display the model with the best overall RMSE
 print(f"Best model: {best_model} with RMSE={best_rmse:.4f}")
-
-# generate_submission(best_model)
 
 # Plot 1: RMSE vs k
 plt.figure(figsize=(10, 5))
@@ -148,3 +157,6 @@ plt.ylabel('Time (seconds)')
 plt.grid(True)
 plt.legend()
 plt.show()
+
+generate_submission(best_model)
+
