@@ -22,7 +22,7 @@ X_train, X_test, Y_train, Y_test = train_test_split(X, y, test_size=0.2)
 pipeline = Pipeline(
     [
         ("scaler", StandardScaler()),  # Feature scaling
-        ("poly", PolynomialFeatures(degree=5)),  # Adds polynomial combinations of features
+        ("poly", PolynomialFeatures(degree=1)),  # Adds polynomial combinations of features
         ("model", MultiOutputRegressor(LinearRegression(), n_jobs=-1)),
     ]
 )
