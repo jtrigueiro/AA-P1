@@ -1,6 +1,6 @@
 import pandas as pd
 
-from data_processing.data_preprocessing import data_engineering_process
+from data_preprocessing import data_engineering_process
 
 
 def _get_modified_test_csv():

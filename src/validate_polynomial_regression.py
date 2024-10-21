@@ -5,7 +5,7 @@ import pandas as pd
 from sklearn.discriminant_analysis import StandardScaler
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import root_mean_squared_error
-from data_processing.data_preprocessing import generate_training_data
+from data_preprocessing import generate_training_data
 from model_training import my_train_val_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
@@ -18,15 +18,20 @@ from sklearn.linear_model import RidgeCV, Lasso
 plots_path = "./validate/plots/"
 stats_path = "./validate/stats/"
 
-X, y = generate_training_data(pd.read_csv("./data/X_train.csv"))
+# ===== Configuration Zone =====
 
 n_runs = 10
+data_size = 0.3
 show_graphs = False
 save_graphs = True
 
 regressors = [LinearRegression(), RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0]), Lasso(1.0)]
 degrees = range(1, 4)
 scalers = [None, StandardScaler()]
+
+# ===============================
+
+X, y = generate_training_data(pd.read_csv("./data/X_train.csv"))
 
 # 3D Matrix of best rmse's. runs x regressors x degrees x scalers
 rmse_matrix = np.zeros((n_runs, len(regressors), len(degrees), len(scalers)))
@@ -303,5 +308,5 @@ if not os.path.exists(stats_path):
 
 with open(f"{stats_path}best_model_output.txt", "w") as f:
     sys.stdout = f
-    _mult_find_best_model(n_runs, 0.3, None)
+    _mult_find_best_model(n_runs, data_size, None)
     # _print_rmse_matrix()

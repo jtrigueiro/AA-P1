@@ -11,11 +11,11 @@ from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
 
-from data_processing.data_preprocessing import feature_engineering_analysis, generate_training_data
-from data_processing.data_visualization import visualize_dataset
+from data_preprocessing import feature_engineering_analysis, generate_training_data
+from data_visualization import visualize_dataset
 from model_stats import model_stats
 from model_training import my_train_val_test_split
-from data_processing.submission_generation import generate_submission
+from submission_generation import generate_submission
 
 
 def general_main():

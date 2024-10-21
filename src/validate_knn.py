@@ -9,9 +9,9 @@ from sklearn.multioutput import MultiOutputRegressor
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 
-from data_processing.data_preprocessing import generate_training_data
+from data_preprocessing import generate_training_data
 from model_training import my_train_val_test_split
-from data_processing.submission_generation import generate_submission
+from submission_generation import generate_submission
 
 # Import .csv
 train_data = pd.read_csv("./data/X_train.csv")
