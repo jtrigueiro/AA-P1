@@ -1,5 +1,6 @@
 import os
 from matplotlib import pyplot as plt
+import numpy as np
 import pandas as pd
 import tqdm.auto as tqdm
 import seaborn as sns
@@ -65,15 +66,23 @@ def data_engineering_process(X_raw=None, y_raw=None):
 
     if X is not None:
         ## Drop velocities, not needed at the moment.
-        # X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
+        X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
 
-        ## Calculate center of mass of the system.
-        # X["c_x"] = (X["x_1"] + X["x_2"] + X["x_3"]) / 3
-        # X["c_y"] = (X["y_1"] + X["y_2"] + X["y_3"]) / 3
+        ## Distance between pairs of points
+        # 1->2
+        # X["d_1_2"] = np.sqrt((X["x_1"] - X["x_2"]) ** 2 + (X["y_1"] - X["y_2"]) ** 2)
+        # 1->3
+        # X["d_1_3"] = np.sqrt((X["x_1"] - X["x_3"]) ** 2 + (X["y_1"] - X["y_3"]) ** 2)
+        # 3->2
+        # X["d_3_2"] = np.sqrt((X["x_3"] - X["x_2"]) ** 2 + (X["y_3"] - X["y_2"]) ** 2)
 
-        ## Drop third body. Has high correlation with other stuff
-        # X.drop(["x_3", "y_3"], axis=1, inplace=True)
-        pass
+        # ## Distance of each body to the system's center of mass
+        # # body 1
+        # X["d_1_c"] = np.sqrt(X["x_1"] ** 2 + X["y_1"] ** 2)
+        # # body 2
+        # X["d_2_c"] = np.sqrt(X["x_2"] ** 2 + X["y_2"] ** 2)
+        # # body 3
+        # X["d_3_c"] = np.sqrt(X["x_3"] ** 2 + X["y_3"] ** 2)
 
     if y is not None:
         ## Drop velocities, not needed at the moment.
