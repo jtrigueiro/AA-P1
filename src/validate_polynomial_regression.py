@@ -5,6 +5,7 @@ import pandas as pd
 from sklearn.discriminant_analysis import StandardScaler
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import root_mean_squared_error
+from data_processing.data_preprocessing import generate_training_data
 from model_training import my_train_val_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
@@ -13,7 +14,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.linear_model import RidgeCV, Lasso
-from data_preprocessing import generate_training_data
 
 plots_path = "./validate/plots/"
 stats_path = "./validate/stats/"
@@ -65,7 +65,7 @@ def _plot_y_yhat(model):
         if show_graphs:
             plt.show()
         if save_graphs:
-            plt.savefig(graphs_path + "best_model_y-yhat.png", bbox_inches="tight")
+            plt.savefig(plots_path + "best_model_y-yhat.png", bbox_inches="tight")
 
 
 def _show_save_graphs(show_graphs, save_graphs):
@@ -110,7 +110,7 @@ def _show_save_graphs(show_graphs, save_graphs):
                 if show_graphs:
                     plt.show()
                 if save_graphs:
-                    plt.savefig(graphs_path + str(reg) + "_" + str(scal) + "_graph.png", bbox_inches="tight")
+                    plt.savefig(plots_path + str(reg) + "_" + str(scal) + "_graph.png", bbox_inches="tight")
                     plt.clf()
 
                 # Now all in one single chart
@@ -133,7 +133,7 @@ def _show_save_graphs(show_graphs, save_graphs):
                     if show_graphs:
                         plt.show()
                     if save_graphs:
-                        plt.savefig(graphs_path + str(reg) + "_" + str(scal) + "_graphs.png", bbox_inches="tight")
+                        plt.savefig(plots_path + str(reg) + "_" + str(scal) + "_graphs.png", bbox_inches="tight")
                         plt.clf()
 
                 # Histograms: Show a graphical distribution of the best degrees
@@ -156,7 +156,7 @@ def _show_save_graphs(show_graphs, save_graphs):
                     if show_graphs:
                         plt.show()
                     if save_graphs:
-                        plt.savefig(graphs_path + str(reg) + "_" + str(scal) + "_histogram.png", bbox_inches="tight")
+                        plt.savefig(plots_path + str(reg) + "_" + str(scal) + "_histogram.png", bbox_inches="tight")
                         plt.clf()
 
 
@@ -296,8 +296,8 @@ def _mult_find_best_model(n_runs, dsize, max_features):
     return best_model, best_rmse
 
 
-if not os.path.exists(graphs_path):
-    os.makedirs(graphs_path)
+if not os.path.exists(plots_path):
+    os.makedirs(plots_path)
 if not os.path.exists(stats_path):
     os.makedirs(stats_path)
 

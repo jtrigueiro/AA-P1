@@ -65,10 +65,10 @@ def data_engineering_process(X_raw=None, y_raw=None):
     # Column drops/creation logic should be done here
 
     if X is not None:
-        ## Drop velocities, not needed at the moment.
+        # Drop velocities, not needed at the moment.
         X.drop(["v_x_1", "v_y_1", "v_x_2", "v_y_2", "v_x_3", "v_y_3"], axis=1, inplace=True)
 
-        ## Distance between pairs of points
+        # Distance between pairs of points
         # 1->2
         X["d_1_2"] = np.sqrt((X["x_1"] - X["x_2"]) ** 2 + (X["y_1"] - X["y_2"]) ** 2)
         # 1->3
@@ -76,12 +76,12 @@ def data_engineering_process(X_raw=None, y_raw=None):
         # 3->2
         X["d_3_2"] = np.sqrt((X["x_3"] - X["x_2"]) ** 2 + (X["y_3"] - X["y_2"]) ** 2)
 
-        # ## Distance of each body to the system's center of mass
-        # # body 1
+        # Distance of each body to the system's center of mass
+        # body 1
         X["d_1_c"] = np.sqrt(X["x_1"] ** 2 + X["y_1"] ** 2)
-        # # body 2
+        # body 2
         X["d_2_c"] = np.sqrt(X["x_2"] ** 2 + X["y_2"] ** 2)
-        # # body 3
+        # body 3
         X["d_3_c"] = np.sqrt(X["x_3"] ** 2 + X["y_3"] ** 2)
 
     if y is not None:
