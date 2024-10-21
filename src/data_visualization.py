@@ -1,4 +1,5 @@
 import os
+import random
 import time
 import matplotlib.pyplot as plt
 import numpy as np
@@ -15,13 +16,12 @@ def handle_close(event):
     closed = True
 
 
-def visualize_dataset(dataset, animate=True, save=False):
+def visualize_dataset(dataset, animate=True, save=False, rand=True, n_sims=None):
     global data
     global idx
 
     data = dataset
 
-    # TODO: Put this feature engineering logic somewhere else
     ## Calculate center of mass of the system.
     data["c_x"] = (data["x_1"] + data["x_2"] + data["x_3"]) / 3
     data["c_y"] = (data["y_1"] + data["y_2"] + data["y_3"]) / 3
@@ -29,11 +29,14 @@ def visualize_dataset(dataset, animate=True, save=False):
     # idx -> array with start of every simulation
     idx = data[data.t == 10].index.values - (SIM_SIZE - 1)
 
+    if rand:
+        random.shuffle(idx)
+
     if save:
-        for k in range(idx.shape[0]):
+        for k in range(idx.shape[0] if n_sims is None else n_sims):
             _save_simulations(k)
     if animate:
-        for k in range(idx.shape[0]):
+        for k in range(idx.shape[0] if n_sims is None else n_sims):
             _simulation_animation(k)
 
 

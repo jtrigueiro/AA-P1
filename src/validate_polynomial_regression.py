@@ -1,9 +1,11 @@
+import os
 import sys
 import joblib
 import pandas as pd
 from sklearn.discriminant_analysis import StandardScaler
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import root_mean_squared_error
+from data_preprocessing import generate_training_data
 from model_training import my_train_val_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures
@@ -12,20 +14,24 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.linear_model import RidgeCV, Lasso
-from data_preprocessing import generate_training_data
 
-graphs_path = "./graphs/"
-stats_path = "./stats/"
+plots_path = "./validate/plots/"
+stats_path = "./validate/stats/"
 
-X, y = generate_training_data(pd.read_csv("./data/X_train.csv"))
+# ===== Configuration Zone =====
 
-n_runs = 2
+n_runs = 10
+data_size = 0.3
 show_graphs = False
 save_graphs = True
 
-regressors = [LinearRegression(), RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0])]  # , Lasso(1.0)]
-degrees = range(1, 3)
+regressors = [LinearRegression(), RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0]), Lasso(1.0)]
+degrees = range(1, 4)
 scalers = [None, StandardScaler()]
+
+# ===============================
+
+X, y = generate_training_data(pd.read_csv("./data/X_train.csv"))
 
 # 3D Matrix of best rmse's. runs x regressors x degrees x scalers
 rmse_matrix = np.zeros((n_runs, len(regressors), len(degrees), len(scalers)))
@@ -64,7 +70,7 @@ def _plot_y_yhat(model):
         if show_graphs:
             plt.show()
         if save_graphs:
-            plt.savefig(graphs_path + "best_model_y-yhat.png", bbox_inches="tight")
+            plt.savefig(plots_path + "best_model_y-yhat.png", bbox_inches="tight")
 
 
 def _show_save_graphs(show_graphs, save_graphs):
@@ -109,7 +115,7 @@ def _show_save_graphs(show_graphs, save_graphs):
                 if show_graphs:
                     plt.show()
                 if save_graphs:
-                    plt.savefig(graphs_path + str(reg) + "_" + str(scal) + "_graph.png", bbox_inches="tight")
+                    plt.savefig(plots_path + str(reg) + "_" + str(scal) + "_graph.png", bbox_inches="tight")
                     plt.clf()
 
                 # Now all in one single chart
@@ -132,7 +138,7 @@ def _show_save_graphs(show_graphs, save_graphs):
                     if show_graphs:
                         plt.show()
                     if save_graphs:
-                        plt.savefig(graphs_path + str(reg) + "_" + str(scal) + "_graphs.png", bbox_inches="tight")
+                        plt.savefig(plots_path + str(reg) + "_" + str(scal) + "_graphs.png", bbox_inches="tight")
                         plt.clf()
 
                 # Histograms: Show a graphical distribution of the best degrees
@@ -155,7 +161,7 @@ def _show_save_graphs(show_graphs, save_graphs):
                     if show_graphs:
                         plt.show()
                     if save_graphs:
-                        plt.savefig(graphs_path + str(reg) + "_" + str(scal) + "_histogram.png", bbox_inches="tight")
+                        plt.savefig(plots_path + str(reg) + "_" + str(scal) + "_histogram.png", bbox_inches="tight")
                         plt.clf()
 
 
@@ -295,7 +301,12 @@ def _mult_find_best_model(n_runs, dsize, max_features):
     return best_model, best_rmse
 
 
-with open("./stats/best_model_output.txt", "w") as f:
+if not os.path.exists(plots_path):
+    os.makedirs(plots_path)
+if not os.path.exists(stats_path):
+    os.makedirs(stats_path)
+
+with open(f"{stats_path}best_model_output.txt", "w") as f:
     sys.stdout = f
-    _mult_find_best_model(n_runs, 0.3, None)
+    _mult_find_best_model(n_runs, data_size, None)
     # _print_rmse_matrix()

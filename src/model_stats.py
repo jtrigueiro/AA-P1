@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def model_stats(X_test, Y_test, Y_pred):
+def model_stats(X_test, Y_test, Y_pred, n_pred=None):
     # Metrics for each label
     _process_num_stats(Y_test, Y_pred)
 
@@ -19,7 +19,7 @@ def model_stats(X_test, Y_test, Y_pred):
     # Present Plots
     view_plot = input("Show predicted vs true side by side? (y/n): ").strip().lower()
     if view_plot == "y" or view_plot == "yes":
-        _present_results(X_test, Y_test, Y_pred)
+        _present_results(X_test, Y_test, Y_pred, n_pred)
 
 
 def _process_num_stats(Y_test, Y_pred):
@@ -48,13 +48,13 @@ def _process_num_stats(Y_test, Y_pred):
     print(f"RMSE: {np.sqrt(mse_avg)}")
 
 
-def _present_results(X_test, Y_test, Y_pred):
+def _present_results(X_test, Y_test, Y_pred, n_pred):
 
     X_test = pd.DataFrame(X_test)
     Y_test = pd.DataFrame(Y_test)
     Y_pred = pd.DataFrame(Y_pred)
 
-    for i in range(len(X_test)):
+    for i in range(len(X_test) if n_pred is None else n_pred):
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))  # 1 row, 2 columns
 
         ex = X_test.iloc[i]
@@ -65,12 +65,12 @@ def _present_results(X_test, Y_test, Y_pred):
         ax1.plot(tst["x_1"], tst["y_1"], "s")
         ax1.plot(tst["x_2"], tst["y_2"], "o")
         ax1.plot(tst["x_3"], tst["y_3"], "^")
-        
+
         if "c_x" in tst and "c_y" in tst:
             c_x, c_y = tst["c_x"], tst["c_y"]
         else:
             c_x, c_y = calculate_centroid(tst)
-            
+
         c_x, c_y = calculate_centroid(tst)
         ax1.plot(c_x, c_y, "*")
 
@@ -119,17 +119,16 @@ def plot_y_yhat(y_val, y_pred, plot_title="plot"):
         plt.plot([x0, x1], [x0, x1], color="red")
         plt.axis("square")
 
-    # plt.savefig(plot_title + '.pdf')
     plt.show()
 
 
 def calculate_centroid(tst):
-    
-    x1, y1 = tst['x_1'], tst['y_1']
-    x2, y2 = tst['x_2'], tst['y_2']
-    x3, y3 = tst['x_3'], tst['y_3']
-    
+
+    x1, y1 = tst["x_1"], tst["y_1"]
+    x2, y2 = tst["x_2"], tst["y_2"]
+    x3, y3 = tst["x_3"], tst["y_3"]
+
     c_x = (x1 + x2 + x3) / 3
     c_y = (y1 + y2 + y3) / 3
-    
+
     return c_x, c_y
