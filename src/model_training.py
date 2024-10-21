@@ -4,8 +4,6 @@ import numpy as np
 import pandas as pd
 import tqdm
 
-model_path = "./models/linearRegression2.joblib"
-
 
 def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.6, val_size=0.2):
     SIM_SIZE = 257
@@ -56,14 +54,3 @@ def my_train_val_test_split(X, y, dataset_size=1.0, train_size=0.6, val_size=0.2
                 Y_test = pd.concat([Y_test, Y_sim], ignore_index=True)
 
     return X_train, Y_train, X_val, Y_val, X_test, Y_test
-
-
-def train_model(model, X_train, Y_train, X_val, save=True):
-    model.fit(X_train, Y_train)
-
-    if save:
-        joblib.dump(model, model_path)
-
-    Y_pred = model.predict(X_val)
-
-    return Y_pred

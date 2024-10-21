@@ -4,7 +4,6 @@ images/*
 .vscode/*
 /src/__pycache__
 /graphs
-/models
 /stats
 /models
-/models
+/validate

@@ -1,3 +1,4 @@
+import os
 import sys
 import joblib
 import pandas as pd
@@ -14,17 +15,17 @@ import seaborn as sns
 from sklearn.linear_model import RidgeCV, Lasso
 from data_preprocessing import generate_training_data
 
-graphs_path = "./graphs/"
-stats_path = "./stats/"
+plots_path = "./validate/plots/"
+stats_path = "./validate/stats/"
 
 X, y = generate_training_data(pd.read_csv("./data/X_train.csv"))
 
-n_runs = 2
+n_runs = 10
 show_graphs = False
 save_graphs = True
 
-regressors = [LinearRegression(), RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0])]  # , Lasso(1.0)]
-degrees = range(1, 3)
+regressors = [LinearRegression(), RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0]), Lasso(1.0)]
+degrees = range(1, 4)
 scalers = [None, StandardScaler()]
 
 # 3D Matrix of best rmse's. runs x regressors x degrees x scalers
@@ -295,7 +296,12 @@ def _mult_find_best_model(n_runs, dsize, max_features):
     return best_model, best_rmse
 
 
-with open("./stats/best_model_output.txt", "w") as f:
+if not os.path.exists(graphs_path):
+    os.makedirs(graphs_path)
+if not os.path.exists(stats_path):
+    os.makedirs(stats_path)
+
+with open(f"{stats_path}best_model_output.txt", "w") as f:
     sys.stdout = f
     _mult_find_best_model(n_runs, 0.3, None)
     # _print_rmse_matrix()
